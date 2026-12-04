@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treatment Studio — Alaadin</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a director's pitch room — black, white, one yellow, like Alaadin's own decks
+   IDEA: the app is a treatment deck in progress; the UI is the deck's backstage
+   PICTURE: real film stills from TMDB, letterboxed with yellow speaker names
+   COLOUR+TYPE: pure black, white, #ffc21a; Anton titles, Inter body, Cairo Arabic
+   LAYOUT: brief panel → progress → deck of 16:9 slides with an edit toolbar */
+:root{--bg:#000;--p:#0e0e10;--p2:#18181b;--line:#2a2a2f;--ink:#f5f5f5;--mut:#8d8d95;--y:#ffc21a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Cairo,Inter,system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 18px;min-height:44px;background:var(--p2);font-weight:700}
+button.pri{background:var(--y);color:#000}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+input,textarea,select{width:100%;background:var(--p);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:16px}
+textarea{min-height:200px;resize:vertical;line-height:1.7}
+label{display:block;font-size:14px;color:var(--mut);margin:16px 0 6px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:18px max(4vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:#000d;backdrop-filter:blur(10px);z-index:20}
+header h1{font:400 26px/1 Anton,sans-serif;margin:0;letter-spacing:.5px;direction:ltr}
+header h1 b{color:var(--y);font-weight:400}
+header .sp{flex:1}
+.wrap{max-width:1180px;margin:0 auto;padding:28px max(4vw,16px) 80px}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--p);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h2{font:400 28px/1.1 Anton,sans-serif;margin:0 0 4px;direction:ltr;text-align:right}
+.mic{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.mic button.rec{background:#c8102e;color:#fff}
+.mic small{color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.list a{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.list a span{color:var(--mut);font-size:14px}
+.note{color:var(--mut);font-size:14px}
+#prog{margin-top:22px}
+#prog .bar{height:6px;background:var(--p2);border-radius:6px;overflow:hidden;margin:8px 0}
+#prog .bar i{display:block;height:100%;width:0;background:var(--y);transition:width .3s}
+#err{color:#ff6b6b;white-space:pre-wrap}
+</style>
+
+<header>
+  <h1>TREATMENT <b>STUDIO</b></h1>
+  <span class="sp"></span>
+  <button id="bHome" class="hide">بريف جديد</button>
+  <button id="bSet">الإعدادات</button>
+</header>
+
+<main class="wrap" id="vBrief">
+  <div class="grid">
+    <section class="card">
+      <h2>NEW BRIEF</h2>
+      <p class="note">اكتب البريف أو سجّله بصوتك. لو فيه سكريبت أو كوبي جاهز حطه في الخانة التانية وهيتساب زي ما هو.</p>
+      <label for="fBrand">البراند / العميل</label>
+      <input id="fBrand" placeholder="مثلاً: Vimto">
+      <label for="fBrief">البريف</label>
+      <textarea id="fBrief" placeholder="الفكرة، الرسالة، الجمهور، المدة، التون، أي حاجة في دماغك..."></textarea>
+      <div class="mic">
+        <button id="bMic" type="button">● سجّل بصوتك</button>
+        <small id="micS">بيكتب كلامك بالمصري وإنت بتتكلم</small>
+      </div>
+      <label for="fScript">السكريبت / الكوبي (اختياري)</label>
+      <textarea id="fScript" style="min-height:140px" placeholder="لو الحوار جاهز من الوكالة الصقه هنا"></textarea>
+      <label for="fLen">المدة</label>
+      <select id="fLen"><option>30 ثانية</option><option selected>45–60 ثانية</option><option>90 ثانية</option><option>15 ثانية</option></select>
+      <div class="row"><button class="pri" id="bGo">اعمل التريتمنت</button></div>
+      <div id="prog" class="hide"><div id="progT"></div><div class="bar"><i id="progB"></i></div><small class="note" id="progS"></small></div>
+      <div id="err"></div>
+    </section>
+    <aside class="card">
+      <h2>SAVED</h2>
+      <div class="list" id="saved"><p class="note">لسه مفيش تريتمنتات محفوظة.</p></div>
+    </aside>
+  </div>
+</main>
+
+<style>
+#vDeck{padding:0 0 80px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px max(4vw,16px);border-bottom:1px solid var(--line);position:sticky;top:81px;background:#000e;z-index:15}
+.tools label{margin:0;display:flex;gap:6px;align-items:center;color:var(--ink);font-size:14px}
+.tools input[type=checkbox]{width:auto}
+#deck{max-width:1280px;margin:0 auto;padding:24px max(4vw,16px);display:grid;gap:22px;direction:ltr}
+.slide{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;container-type:inline-size;border-radius:6px;font-family:Inter,sans-serif;color:#fff}
+.slide .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slide .bg.dim{filter:brightness(.38)}
+.slide .bg.blur{filter:brightness(.32) blur(1.2cqw);transform:scale(1.08)}
+.slide [contenteditable]:hover{outline:1px dashed #fff5}
+.slide [contenteditable]:focus{outline:1px solid var(--y)}
+.pick{position:absolute;top:1.2cqw;left:1.2cqw;z-index:5;font:600 12px Inter;padding:6px 10px;min-height:0;background:#000b;border:1px solid #fff3;opacity:0;transition:opacity .2s}
+.slide:hover .pick,.pick:focus{opacity:1}
+.credit{position:absolute;right:1.4cqw;top:1.2cqw;font:600 .85cqw Inter;color:#fffb;background:#0008;padding:.3cqw .6cqw;border-radius:.3cqw;z-index:3}
+.nocred .credit{display:none}
+.t-big{position:absolute;left:6cqw;font:400 6cqw/1 Anton,sans-serif;letter-spacing:.05cqw;text-transform:uppercase;margin:0}
+.t-body{position:absolute;left:6cqw;right:30cqw;font:400 2.1cqw/1.3 Inter,sans-serif;margin:0;white-space:pre-wrap}
+.t-body b{font-weight:800}
+.cover .by{position:absolute;left:6cqw;bottom:9cqw;font:800 1.6cqw/1.25 Inter;letter-spacing:.1cqw}
+.cover .brand{position:absolute;left:6cqw;bottom:13cqw;font:400 7cqw/1 Anton;text-transform:uppercase}
+.cover .logo,.pack .logo{position:absolute;max-width:22cqw;max-height:14cqw;object-fit:contain}
+.cover .logo{left:6cqw;bottom:13cqw}
+.tag{display:grid;place-content:center;text-align:center;gap:1.4cqw;background:#000}
+.tag .ar{font:900 7.5cqw/1.15 Cairo;direction:rtl;color:var(--y)}
+.tag .en{font:400 2.6cqw/1 Anton;letter-spacing:.2cqw;text-transform:uppercase}
+.frame .bar{position:absolute;left:0;right:0;bottom:0;height:11.5%;background:#000;display:flex;align-items:center;justify-content:center;padding:0 4cqw}
+.frame .line{font:700 1.9cqw/1.35 Cairo;direction:rtl;text-align:center}
+.frame .sp{color:var(--y)}
+.frame .dir{color:var(--y)}
+.frame .cam{position:absolute;right:5cqw;bottom:16%;font:400 2.3cqw/1 Anton;letter-spacing:.05cqw;text-shadow:0 .2cqw 1cqw #000c;display:flex;gap:.8cqw;align-items:center}
+.ref .click{position:absolute;left:6cqw;top:52%;font:800 1.8cqw Inter;color:#4ea3ff;text-decoration:underline}
+.pack .logo{right:6cqw;bottom:8cqw}
+.pack .pt{position:absolute;right:6cqw;bottom:8cqw;text-align:right}
+.pack .pt .ar{font:900 5cqw/1.1 Cairo;direction:rtl;color:#fff;text-shadow:0 .3cqw 1.5cqw #000}
+.pack .pt .en{font:400 1.8cqw/1 Anton;letter-spacing:.15cqw;text-transform:uppercase}
+.coll{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr 1fr;gap:.5cqw;padding:0;background:#000}
+.coll h3{grid-column:1/-1;margin:0;padding:1.6cqw 0 .6cqw;text-align:center;font:400 3.2cqw/1 Anton;text-transform:uppercase}
+.cell{position:relative;overflow:hidden}
+.cell img{width:100%;height:100%;object-fit:cover;display:block}
+.cell .lab{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--y);color:#000;font:400 2cqw/1 Anton;padding:.5cqw 1cqw;text-transform:uppercase;white-space:nowrap}
+.cell .desc{position:absolute;left:0;right:0;bottom:0;padding:1cqw 1.4cqw;font:400 1.15cqw/1.35 Inter;background:linear-gradient(transparent,#000d)}
+.cell .pick{opacity:0}.cell:hover .pick{opacity:1}
+.cast{display:grid;grid-template-columns:22cqw 1fr;background:#000}
+.cast h3{margin:0;align-self:center;padding-left:5cqw;font:400 5cqw/1 Anton;text-transform:uppercase}
+.cast .ppl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.5cqw}
+.cast .cell .lab{top:auto;bottom:7.5cqw;transform:translateX(-50%)}
+.thanks{display:grid;place-content:center}
+.thanks h2{position:relative;font:400 8cqw/1 Anton;margin:0}
+@media(max-width:700px){.tools{top:0;position:static}}
+</style>
+
+<section id="vDeck" class="hide">
+  <div class="tools">
+    <button class="pri" id="bPdf">نزّل PDF</button>
+    <button id="bSave">احفظ</button>
+    <label><input type="checkbox" id="cCred" checked> أسماء الأفلام على الصور</label>
+    <button id="bLogo">لوجو البراند</button>
+    <input type="file" id="fLogo" accept="image/*" class="hide">
+    <span class="note" id="dStat"></span>
+  </div>
+  <div id="deck"></div>
+</section>
+
+<style>
+dialog{background:var(--p);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(960px,94vw);max-height:90vh}
+dialog::backdrop{background:#000c}
+dialog h3{font:400 24px Anton;margin:0 0 6px;direction:ltr;text-align:right}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:14px;max-height:56vh;overflow:auto}
+.pgrid button{padding:0;aspect-ratio:16/9;overflow:hidden;border:2px solid transparent;border-radius:8px;position:relative;background:#111}
+.pgrid button img{width:100%;height:100%;object-fit:cover;display:block}
+.pgrid button span{position:absolute;left:0;right:0;bottom:0;font:600 11px Inter;background:#000b;padding:3px 6px;text-align:left;direction:ltr}
+.pgrid button:hover,.pgrid button:focus-visible{border-color:var(--y)}
+.srow{display:flex;gap:10px;flex-wrap:wrap}
+.srow input{flex:1 1 240px}
+</style>
+
+<dialog id="dSet">
+  <h3>SETTINGS</h3>
+  <p class="note">المفاتيح بتتحفظ على الجهاز ده بس، مش بتترفع على الموقع ولا حد غيرك يشوفها.</p>
+  <label for="sKey">Claude API key</label><input id="sKey" type="password" placeholder="sk-ant-..." autocomplete="off" dir="ltr">
+  <label for="sTmdb">TMDB API key (v3 key أو Read Access Token)</label><input id="sTmdb" type="password" autocomplete="off" dir="ltr">
+  <label for="sModel">موديل الكتابة</label>
+  <select id="sModel" dir="ltr"><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (سريع وكويس)</option><option value="claude-opus-5-5">Claude Opus 5.5 (أقوى، أغلى)</option></select>
+  <label for="sDir">اسم المخرج على التريتمنت</label><input id="sDir" dir="ltr" placeholder="ALAADIN">
+  <label><input type="checkbox" id="sAuto" style="width:auto"> Claude يختار أنسب صورة لكل فريم بنفسه (بيشوف الصور)</label>
+  <div class="row"><button class="pri" id="bSetOk">حفظ</button><button id="bSetX">إلغاء</button></div>
+</dialog>
+
+<dialog id="dPick">
+  <h3>CHOOSE A STILL</h3>
+  <p class="note" id="pInfo"></p>
+  <div class="srow"><input id="pQ" placeholder="اسم فيلم بالإنجليزي، مثلاً Drive 2011" dir="ltr"><button id="pGo">دوّر</button><button id="pUp">ارفع صورة</button><input type="file" id="pFile" accept="image/*" class="hide"><button id="pX">قفل</button></div>
+  <div class="pgrid" id="pGrid"></div>
+</dialog>
+
+<style>
+@media print{
+  @page{size:1600px 900px;margin:0}
+  html,body{background:#000}
+  header,.tools,#vBrief,dialog,.pick{display:none!important}
+  #vDeck{display:block!important;padding:0}
+  #deck{display:block;max-width:none;padding:0;margin:0;gap:0}
+  .slide{width:1600px;height:900px;aspect-ratio:auto;border-radius:0;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  [contenteditable]{outline:none!important}
+}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+let cfg=LS.get('tr.cfg',{key:'',tmdb:'',model:'claude-sonnet-5-5',dir:'ALAADIN',auto:true});
+let T=null; // current treatment
+const IMG='https://image.tmdb.org/t/p/';
+
+/* ---------- settings ---------- */
+function openSet(){$('#sKey').value=cfg.key;$('#sTmdb').value=cfg.tmdb;$('#sModel').value=cfg.model;$('#sDir').value=cfg.dir;$('#sAuto').checked=cfg.auto;$('#dSet').showModal()}
+$('#bSet').onclick=openSet;$('#bSetX').onclick=()=>$('#dSet').close();
+$('#bSetOk').onclick=()=>{cfg={key:$('#sKey').value.trim(),tmdb:$('#sTmdb').value.trim(),model:$('#sModel').value,dir:$('#sDir').value.trim()||'ALAADIN',auto:$('#sAuto').checked};LS.set('tr.cfg',cfg);$('#dSet').close()};
+
+/* ---------- dictation ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,recOn=false;
+if(!SR){$('#bMic').disabled=true;$('#micS').textContent='التسجيل محتاج Chrome أو Safari'}
+$('#bMic').onclick=()=>{
+  if(recOn){rec.stop();return}
+  rec=new SR();rec.lang='ar-EG';rec.continuous=true;rec.interimResults=true;
+  const ta=$('#fBrief');const base=ta.value?ta.value.trimEnd()+' ':'';let fin='';
+  rec.onresult=e=>{let tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else tmp+=r[0].transcript}ta.value=base+fin+tmp};
+  rec.onend=()=>{recOn=false;$('#bMic').classList.remove('rec');$('#bMic').textContent='● سجّل بصوتك';$('#micS').textContent='اتسجل. تقدر تكمل تسجيل أو تعدّل بإيدك'};
+  rec.onerror=e=>{$('#micS').textContent='التسجيل وقف: '+e.error};
+  rec.start();recOn=true;$('#bMic').classList.add('rec');$('#bMic').textContent='■ وقّف التسجيل';$('#micS').textContent='بسمعك...';
+};
+
+/* ---------- Claude ---------- */
+async function claude(body,onText){
+  if(!cfg.key)throw new Error('حط Claude API key من الإعدادات');
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':cfg.key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({...body,stream:!!onText})});
+  if(!r.ok){let m=r.status+'';try{m=(await r.json()).error.message}catch(e){}throw new Error('Claude: '+m)}
+  if(!onText){const j=await r.json();return j.content.filter(c=>c.type==='text').map(c=>c.text).join('')}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',out='';
+  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+    while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!ln.startsWith('data:'))continue;
+      try{const ev=JSON.parse(ln.slice(5));if(ev.type==='content_block_delta'&&ev.delta.type==='text_delta'){out+=ev.delta.text;onText(out)}if(ev.type==='error')throw new Error(ev.error.message)}catch(e){if(e.message&&!e.message.startsWith('Unexpected')&&!e.message.includes('JSON'))throw e}}}
+  return out;
+}
+const parseJSON=t=>{const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(t.slice(a,b+1))};
+
+const SYS=`You are ALAADIN, an Egyptian commercial director who writes award-level director's treatments for Arabic TV commercials. You write a treatment in this exact house style:
+- Strategy slides in short, confident English, first person ("I believe…", "We loved X and decided to take it to the next level."). 3-5 lines max. Always connect ONE formal filmmaking device (camera, edit rhythm, sound, art direction) directly to the brand promise, and end with a bold punchline sentence that states that link.
+- Comedy built on contrast and escalation: calm → absurd escalating cutaways → silence → product → a short button line.
+- Script/dialogue in natural Egyptian colloquial Arabic (unless the brief clearly needs Gulf or another dialect). Speakers labeled like ش:١ / ش:٢ or by role (الراديو / Voice-over / الأب). Stage directions in Arabic between parentheses.
+- The VISUAL SCRIPT is frame by frame: one frame per line of dialogue or per action beat (typically 20-40 frames for 45-60s). Camera directions in English (e.g. "Whip pan (transition)", "Crash zoom in", "Crash zoom out + tilt down", "Slow track in", "Static wide").
+- If the user supplies a script or copy, keep its dialogue word for word and only split it into frames and add directions.
+IMAGES: every frame will be illustrated with a REAL still from a real, well-known film or TV series fetched from TMDB. Never assume AI images. For each frame give 2 real film/series references whose existing stills would match the frame's look (location, lighting, lens, mood, characters' age/look). Keep the same character/setup mapped to the SAME film across frames for continuity (e.g. all close-ups of ش:١ from one film). Prefer visually distinctive, famous titles with many stills on TMDB. Use the exact English title and release year.
+Return ONLY valid JSON, no markdown, matching:
+{"brand":"","title":"short campaign name","tagline_ar":"","tagline_en":"","hello":"thank-you note to the brand, 2-3 lines, warm","approach":{"heading":"FILM STYLE | COMEDIC APPROACH | DESCRIPTION | CAMERA & RHYTHM","body":"","punch":"the bold closing sentence"},"approach2":{"heading":"","body":"","punch":""} or null,"references":[{"label":"CAMERA MOVEMENT REFERENCE","query":"a YouTube search query for a real reference"}],"frames":[{"speaker":"ش:١ or empty","line":"dialogue or empty","direction":"(Arabic stage direction) or empty","camera":"English camera move or empty","arrow":"left|right|up|down|none","shot":"English visual description of the still needed","films":[{"title":"","year":2011}]}],"packshot":{"line_ar":"","films":[{"title":"","year":0}]},"locations":[{"name":"KOSHK","shot":"","films":[{"title":"","year":0}]}],"casting":[{"role":"","desc":"age, look, energy in one line","films":[{"title":"","year":0}]}],"music":{"style":"","how":"","query":"YouTube search query"},"closing_film":{"title":"","year":0}}
+Max 4 locations, max 4 casting roles.`;
+
+/* ---------- TMDB ---------- */
+const tmdbCache=new Map();
+async function tmdb(path){
+  if(!cfg.tmdb)throw new Error('حط TMDB key من الإعدادات');
+  const bearer=cfg.tmdb.length>60;const u='https://api.themoviedb.org/3'+path+(bearer?'':(path.includes('?')?'&':'?')+'api_key='+encodeURIComponent(cfg.tmdb));
+  if(tmdbCache.has(u))return tmdbCache.get(u);
+  const p=fetch(u,{headers:bearer?{Authorization:'Bearer '+cfg.tmdb}:{}}).then(r=>{if(!r.ok)throw new Error('TMDB '+r.status);return r.json()});
+  tmdbCache.set(u,p);return p;
+}
+async function stills(title,year){
+  const q=encodeURIComponent(title);
+  let s=await tmdb('/search/multi?query='+q).catch(()=>({results:[]}));
+  let res=(s.results||[]).filter(x=>x.media_type==='movie'||x.media_type==='tv');
+  if(year)res.sort((a,b)=>Math.abs(+(a.release_date||a.first_air_date||'0').slice(0,4)-year)-Math.abs(+(b.release_date||b.first_air_date||'0').slice(0,4)-year));
+  const m=res[0];if(!m)return[];
+  const im=await tmdb(`/${m.media_type}/${m.id}/images?include_image_language=null,en`).catch(()=>({backdrops:[]}));
+  const name=(m.title||m.name)+' ('+(m.release_date||m.first_air_date||'').slice(0,4)+')';
+  const bd=(im.backdrops||[]).sort((a,b)=>(a.iso_639_1?1:0)-(b.iso_639_1?1:0));
+  return bd.slice(0,14).map(b=>({path:b.file_path,film:name}));
+}
+async function candidates(films){
+  const out=[];for(const f of (films||[]).slice(0,3)){try{out.push(...await stills(f.title,f.year))}catch(e){if(e.message.includes('key'))throw e}}
+  return out;
+}
+async function autoPick(shot,cands){
+  if(!cfg.auto||cands.length<2)return 0;
+  const c=cands.slice(0,12);
+  const content=[{type:'text',text:'Frame needed for a commercial treatment: "'+shot+'". Below are '+c.length+' real film stills numbered 0-'+(c.length-1)+'. Pick the ONE that best matches the frame (composition, subject, location, mood). Reply with JSON only: {"pick":n}'}];
+  c.forEach((x,i)=>{content.push({type:'text',text:'#'+i});content.push({type:'image',source:{type:'url',url:IMG+'w300'+x.path}})});
+  try{const t=await claude({model:'claude-haiku-5-5',max_tokens:50,messages:[{role:'user',content}]});const n=parseJSON(t).pick;return(n>=0&&n<c.length)?n:0}catch(e){return 0}
+}
+async function pool(items,n,fn){let i=0;const run=async()=>{while(i<items.length){const k=i++;await fn(items[k],k)}};await Promise.all(Array.from({length:n},run))}
+
+/* ---------- generate ---------- */
+function prog(t,p,s){$('#prog').classList.remove('hide');$('#progT').textContent=t;$('#progB').style.width=(p*100)+'%';$('#progS').textContent=s||''}
+$('#bGo').onclick=async()=>{
+  $('#err').textContent='';
+  if(!cfg.key||!cfg.tmdb){openSet();return}
+  const brief=$('#fBrief').value.trim();if(!brief){$('#err').textContent='اكتب البريف الأول';return}
+  $('#bGo').disabled=true;
+  try{
+    prog('Claude بيكتب التريتمنت...',.05);
+    const user='BRAND: '+$('#fBrand').value+'\nLENGTH: '+$('#fLen').value+'\nBRIEF:\n'+brief+($('#fScript').value.trim()?'\n\nSCRIPT/COPY (keep dialogue verbatim):\n'+$('#fScript').value.trim():'');
+    const txt=await claude({model:cfg.model,max_tokens:16000,system:SYS,messages:[{role:'user',content:user}]},o=>prog('Claude بيكتب التريتمنت...',Math.min(.45,.05+o.length/30000),o.length+' حرف'));
+    const t=parseJSON(txt);t.id=Date.now();t.created=new Date().toLocaleDateString('ar-EG');t.director=cfg.dir;
+    const jobs=[];(t.frames||[]).forEach(f=>jobs.push(f));if(t.packshot)jobs.push(t.packshot);(t.locations||[]).forEach(l=>jobs.push(l));(t.casting||[]).forEach(c=>jobs.push(c));
+    let done=0;
+    await pool(jobs,4,async j=>{j.cands=await candidates(j.films);const k=await autoPick(j.shot||j.desc||j.line_ar||j.name||'',j.cands);j.img=j.cands[k]||null;done++;prog('بجيب صور من أفلام حقيقية'+(cfg.auto?' وClaude بيختار الأنسب':'')+'...',.45+.55*done/jobs.length,done+' / '+jobs.length)});
+    if(t.closing_film){const c=await candidates([t.closing_film]);t.closing=c[0]||null}
+    T=t;saveT();showDeck();$('#prog').classList.add('hide');
+  }catch(e){$('#err').textContent=e.message}
+  $('#bGo').disabled=false;
+};
+
+/* ---------- saved ---------- */
+function saveT(){if(!T)return;const all=LS.get('tr.all',[]).filter(x=>x.id!==T.id);all.unshift(T);
+  if(!LS.set('tr.all',all.slice(0,30))){$('#dStat').textContent='المساحة اتملت — امسح تريتمنتات قديمة أو قلل الصور المرفوعة'}else $('#dStat').textContent='اتحفظ'}
+function listSaved(){const all=LS.get('tr.all',[]);if(!all.length)return;
+  $('#saved').innerHTML=all.map(x=>`<a href="#" data-id="${x.id}">${esc(x.brand||x.title)} <span>${esc(x.created)} · ${(x.frames||[]).length} frames</span></a>`).join('');}
+$('#saved').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();T=LS.get('tr.all',[]).find(x=>x.id==a.dataset.id);if(T)showDeck()};
+$('#bSave').onclick=saveT;
+$('#bHome').onclick=()=>{$('#vDeck').classList.add('hide');$('#vBrief').classList.remove('hide');$('#bHome').classList.add('hide');listSaved()};
+
+/* ---------- deck render ---------- */
+const src=(im,size)=>!im?'':(im.data||IMG+(size||'w1280')+im.path);
+const bgEl=(im,cls,key)=>im?`<img class="bg ${cls||''}" src="${esc(src(im))}" alt="">${im.film?`<span class="credit">${esc(im.film)}</span>`:''}`:'';
+const pickBtn=key=>`<button class="pick" data-k="${key}">↻ غيّر الصورة</button>`;
+const ed=(path,txt,cls,tag)=>`<${tag||'div'} class="${cls||''}" contenteditable="true" data-p="${path}">${esc(txt)}</${tag||'div'}>`;
+const arrows={left:'←',right:'→',up:'↑',down:'↓'};
+function firstImg(){return (T.frames||[]).map(f=>f.img).find(Boolean)}
+function showDeck(){
+  $('#vBrief').classList.add('hide');$('#vDeck').classList.remove('hide');$('#bHome').classList.remove('hide');
+  const d=T.director||cfg.dir,f0=firstImg(),fr=T.frames||[];const S=[];
+  const logo=T.logo?`<img class="logo" src="${esc(T.logo)}" alt="">`:'';
+  S.push(`<div class="slide cover">${bgEl(T.coverImg||f0,'dim')}${pickBtn('coverImg')}${T.logo?logo:ed('brand',T.brand,'brand')}<div class="by">DIRECTOR'S TREATMENT<br>BY ${esc(d.toUpperCase())}</div></div>`);
+  S.push(`<div class="slide">${bgEl(T.helloImg||fr[3]?.img||f0,'blur')}${pickBtn('helloImg')}<h2 class="t-big" style="top:18cqw">HELLO ${esc((T.brand||'').toUpperCase())}</h2>${ed('hello',T.hello,'t-body','p').replace('class="t-body"','class="t-body" style="top:26cqw"')}</div>`);
+  S.push(`<div class="slide tag">${T.logo?`<img src="${esc(T.logo)}" alt="" style="max-height:12cqw;margin:auto">`:''}${ed('tagline_ar',T.tagline_ar,'ar')}${ed('tagline_en',T.tagline_en,'en')}</div>`);
+  ['approach','approach2'].forEach((k,i)=>{const a=T[k];if(!a||!a.body)return;
+    S.push(`<div class="slide">${bgEl(T[k+'Img']||fr[(i+1)*7]?.img||f0,'dim')}${pickBtn(k+'Img')}${ed(k+'.heading',a.heading,'t-big','h2').replace('class="t-big"','class="t-big" style="top:15cqw"')}<p class="t-body" style="top:24cqw"><span contenteditable="true" data-p="${k}.body">${esc(a.body)}</span> <b contenteditable="true" data-p="${k}.punch">${esc(a.punch)}</b></p></div>`)});
+  (T.references||[]).forEach((r,i)=>S.push(`<div class="slide ref">${bgEl(T['ref'+i+'Img']||fr[2+i*5]?.img||f0,'dim')}${pickBtn('ref'+i+'Img')}${ed('references.'+i+'.label',r.label,'t-big','h2').replace('t-big"','t-big" style="top:20cqw;font-size:4.2cqw"')}<a class="click" href="https://www.youtube.com/results?search_query=${encodeURIComponent(r.query||'')}" target="_blank" rel="noopener">CLICK HERE</a></div>`));
+  S.push(`<div class="slide">${bgEl(T.vsImg||fr[0]?.img,'dim')}${pickBtn('vsImg')}<h2 class="t-big" style="top:22cqw;left:auto;right:8cqw">VISUAL SCRIPT</h2></div>`);
+  fr.forEach((f,i)=>{const ar=arrows[f.arrow]||'';
+    S.push(`<div class="slide frame">${bgEl(f.img)}${pickBtn('frames.'+i)}${f.camera?`<div class="cam">${ar&&(f.arrow==='up'||f.arrow==='down')?esc(ar):''}<span contenteditable="true" data-p="frames.${i}.camera">${esc(f.camera)}</span>${ar&&(f.arrow==='left'||f.arrow==='right')?' '+esc(ar):''}</div>`:''}<div class="bar"><div class="line">${f.speaker?`<span class="sp" contenteditable="true" data-p="frames.${i}.speaker">${esc(f.speaker)}</span><span class="sp">: </span>`:''}<span contenteditable="true" data-p="frames.${i}.line">${esc(f.line)}</span>${f.direction?` <span class="dir" contenteditable="true" data-p="frames.${i}.direction">${esc(f.direction)}</span>`:''}</div></div></div>`)});
+  if(T.packshot)S.push(`<div class="slide pack">${bgEl(T.packshot.img)}${pickBtn('packshot')}${T.logo?logo:''}<div class="pt" style="${T.logo?'bottom:23cqw':''}">${ed('packshot.line_ar',T.packshot.line_ar||T.tagline_ar,'ar')}${ed('tagline_en',T.tagline_en,'en')}</div></div>`);
+  const L=T.locations||[];if(L.length)S.push(`<div class="slide coll" style="grid-template-rows:auto ${L.length>2?'1fr 1fr':'1fr'}"><h3>LOCATIONS</h3>${L.map((l,i)=>`<div class="cell" style="${L.length===3&&i===2?'grid-column:1/-1':''}">${l.img?`<img src="${esc(src(l.img,'w780'))}" alt=""><span class="credit">${esc(l.img.film||'')}</span>`:''}${pickBtn('locations.'+i)}<span class="lab" contenteditable="true" data-p="locations.${i}.name">${esc(l.name)}</span></div>`).join('')}</div>`);
+  const C=T.casting||[];if(C.length)S.push(`<div class="slide cast"><h3>CASTING</h3><div class="ppl">${C.map((c,i)=>`<div class="cell">${c.img?`<img src="${esc(src(c.img,'w780'))}" alt=""><span class="credit">${esc(c.img.film||'')}</span>`:''}${pickBtn('casting.'+i)}<span class="lab" contenteditable="true" data-p="casting.${i}.role">${esc(c.role)}</span><div class="desc" contenteditable="true" data-p="casting.${i}.desc">${esc(c.desc)}</div></div>`).join('')}</div></div>`);
+  if(T.music&&T.music.style)S.push(`<div class="slide ref">${bgEl(T.musicImg||fr[fr.length-3]?.img||f0,'dim')}${pickBtn('musicImg')}<h2 class="t-big" style="top:12cqw;font-size:4.5cqw">MUSIC STYLE</h2><p class="t-body" style="top:19cqw"><b contenteditable="true" data-p="music.style">${esc(T.music.style)}</b><br><span contenteditable="true" data-p="music.how">${esc(T.music.how)}</span></p><a class="click" style="top:auto;bottom:10cqw" href="https://www.youtube.com/results?search_query=${encodeURIComponent(T.music.query||'')}" target="_blank" rel="noopener">REFERENCE — CLICK HERE</a></div>`);
+  S.push(`<div class="slide thanks">${bgEl(T.closing||f0,'dim')}${pickBtn('closing')}<h2>THANK YOU</h2></div>`);
+  $('#deck').innerHTML=S.join('');$('#deck').classList.toggle('nocred',!$('#cCred').checked);$('#dStat').textContent=fr.length+' frames';window.scrollTo(0,0);
+}
+const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+function setP(o,p,v){const ks=p.split('.');const last=ks.pop();const t=ks.reduce((a,k)=>a[k]=a[k]??{},o);t[last]=v}
+let svT;$('#deck').addEventListener('input',e=>{const p=e.target.dataset.p;if(p){setP(T,p,e.target.innerText);clearTimeout(svT);svT=setTimeout(saveT,1500)}});
+$('#cCred').onchange=()=>$('#deck').classList.toggle('nocred',!$('#cCred').checked);
+$('#bPdf').onclick=()=>{saveT();window.print()};
+
+/* ---------- logo ---------- */
+$('#bLogo').onclick=()=>$('#fLogo').click();
+$('#fLogo').onchange=async e=>{const f=e.target.files[0];if(!f)return;T.logo=await shrink(f,800,'image/png');showDeck();saveT()};
+function shrink(file,max,type){return new Promise(res=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL(type||'image/jpeg',.85));URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(file)})}
+
+/* ---------- image picker ---------- */
+let pk=null;
+function target(k){if(/^(frames|locations|casting)\.\d+$/.test(k)||k==='packshot')return getP(T,k);return null}
+function setImg(im){const t=target(pk);if(t)t.img=im;else T[pk]=im;$('#dPick').close();showDeck();saveT()}
+function grid(list){$('#pGrid').innerHTML=list.length?list.map((x,i)=>`<button data-i="${i}"><img src="${esc(IMG+'w300'+x.path)}" alt="" loading="lazy"><span>${esc(x.film)}</span></button>`).join(''):'<p class="note">مفيش صور. جرّب اسم فيلم تاني.</p>';$('#pGrid')._l=list}
+$('#deck').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;pk=b.dataset.k;const t=target(pk);
+  const pool=t?(t.cands||[]):(T.frames||[]).flatMap(f=>f.cands||[]).slice(0,60);
+  $('#pInfo').textContent=t?(t.shot||t.desc||t.name||'')+(t.films?' — '+t.films.map(f=>f.title).join(' / '):''):'اختار أي صورة من صور التريتمنت أو دوّر على فيلم';
+  $('#pQ').value='';grid(pool);$('#dPick').showModal()});
+$('#pGrid').onclick=e=>{const b=e.target.closest('button');if(b)setImg($('#pGrid')._l[b.dataset.i])};
+$('#pGo').onclick=async()=>{const q=$('#pQ').value.trim();if(!q)return;const m=q.match(/^(.*?)(?:\s+(\d{4}))?$/);$('#pGrid').innerHTML='<p class="note">بدوّر...</p>';try{grid(await stills(m[1],+m[2]||0))}catch(err){$('#pGrid').innerHTML='<p class="note">'+esc(err.message)+'</p>'}};
+$('#pQ').onkeydown=e=>{if(e.key==='Enter')$('#pGo').click()};
+$('#pUp').onclick=()=>$('#pFile').click();
+$('#pFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;setImg({data:await shrink(f,1600),film:''});e.target.value=''};
+$('#pX').onclick=()=>$('#dPick').close();
+
+listSaved();
+if(!cfg.key||!cfg.tmdb)setTimeout(openSet,300);
+}
+</script>
+</body>
+</html>
