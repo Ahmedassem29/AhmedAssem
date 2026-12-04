@@ -44,6 +44,11 @@ header .sp{flex:1}
 .mic{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
 .mic button.rec{background:#c8102e;color:#fff}
 .mic small{color:var(--mut)}
+#att{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#att span{display:inline-flex;gap:8px;align-items:center;background:var(--p2);border:1px solid var(--line);border-radius:20px;padding:4px 6px 4px 12px;font-size:14px}
+#att button{min-height:30px;padding:2px 10px;border-radius:14px}
+.menu{position:relative}.menu .dd{position:absolute;top:100%;inset-inline-start:0;background:var(--p2);border:1px solid var(--line);border-radius:10px;padding:6px;display:grid;gap:4px;z-index:30;min-width:240px}
+.menu .dd button{background:transparent;text-align:start;font-weight:600}.menu .dd button:hover{background:var(--line)}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .list a{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
 .list a span{color:var(--mut);font-size:14px}
@@ -75,6 +80,8 @@ header .sp{flex:1}
         <button id="bMic" type="button" data-t="micStart">● سجّل بصوتك</button>
         <small id="micS" data-t="micIdle">بيكتب كلامك بالمصري وإنت بتتكلم</small>
       </div>
+      <div class="mic"><button id="bUp" type="button" data-t="upBtn">⇪ ارفع بريف (Word / PDF)</button><input type="file" id="fUp" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" class="hide"><small id="upS" data-t="upIdle">Word بيتحط نصه في الخانة، وPDF بيتبعت لـ Claude زي ما هو</small></div>
+      <div id="att"></div>
       <label for="fScript" data-t="script">السكريبت / الكوبي (اختياري)</label>
       <textarea id="fScript" style="min-height:140px" data-ph="scriptPh" placeholder="لو الحوار جاهز من الوكالة الصقه هنا"></textarea>
       <label for="fLen" data-t="len">المدة</label>
@@ -146,7 +153,7 @@ header .sp{flex:1}
 
 <section id="vDeck" class="hide">
   <div class="tools">
-    <button class="pri" id="bPdf" data-t="pdf">نزّل PDF</button>
+    <div class="menu"><button class="pri" id="bExp" data-t="export">⇩ Export</button><div class="dd hide" id="ddExp"><button id="bPdf" data-t="pdf">PDF</button><button id="bPptx" data-t="pptx">Keynote / PowerPoint (.pptx) — قابل للتعديل</button></div></div>
     <button id="bSave" data-t="save">احفظ</button>
     <label><input type="checkbox" id="cCred" checked> <span data-t="cred">أسماء الأفلام على الصور</span></label>
     <button id="bLogo" data-t="logo">لوجو البراند</button>
@@ -210,8 +217,8 @@ let cfg=LS.get('tr.cfg',{key:'',tmdb:'',model:'claude-opus-5-5',dir:'ALAADIN',au
 if(!cfg.v2){cfg.model='claude-opus-5-5';cfg.v2=1;LS.set('tr.cfg',cfg)}
 let lang=LS.get('tr.lang','ar');
 const D={
-ar:{home:'بريف جديد',settings:'الإعدادات',intro:'اكتب البريف أو سجّله بصوتك. لو فيه سكريبت أو كوبي جاهز حطه في الخانة التانية وهيتساب زي ما هو.',brand:'البراند / العميل',brandPh:'مثلاً: Vimto',brief:'البريف',briefPh:'الفكرة، الرسالة، الجمهور، التون، أي حاجة في دماغك...',micStart:'● سجّل بصوتك',micStop:'■ وقّف التسجيل',micIdle:'بيكتب كلامك وإنت بتتكلم',micOn:'بسمعك...',micDone:'اتسجل. تقدر تكمل تسجيل أو تعدّل بإيدك',micErr:'التسجيل وقف: ',micNo:'التسجيل محتاج Chrome أو Safari',script:'السكريبت / الكوبي (اختياري)',scriptPh:'لو الحوار جاهز من الوكالة الصقه هنا',len:'المدة',l30:'30 ثانية',l60:'45–60 ثانية',l90:'90 ثانية',l15:'15 ثانية',dia:'لغة الحوار',dEg:'عربي — عامية مصرية',dGulf:'عربي — خليجي',dMsa:'عربي — فصحى',dEn:'English',go:'اعمل التريتمنت',none:'لسه مفيش تريتمنتات محفوظة.',pdf:'نزّل PDF',save:'احفظ',cred:'أسماء الأفلام على الصور',logo:'لوجو البراند',keysNote:'المفاتيح بتتحفظ على الجهاز ده بس، مش بتترفع على الموقع ولا حد غيرك يشوفها.',tmdbHint:'(v3 key أو Read Access Token)',model:'موديل الكتابة',dir:'اسم المخرج على التريتمنت',auto:'Claude يختار أنسب صورة لكل فريم بنفسه (بيشوف الصور)',ok:'حفظ',cancel:'إلغاء',pqPh:'اسم فيلم بالإنجليزي، مثلاً Drive 2011',search:'دوّر',upload:'ارفع صورة',close:'قفل',needKey:'حط Claude API key من الإعدادات',needTmdb:'حط TMDB key من الإعدادات',needBrief:'اكتب البريف الأول',writing:'Claude بيكتب التريتمنت...',chars:' حرف',imgs:'بجيب صور من أفلام حقيقية...',imgsAuto:'بجيب صور من أفلام حقيقية وClaude بيختار الأنسب...',full:'المساحة اتملت — امسح تريتمنتات قديمة أو قلل الصور المرفوعة',saved:'اتحفظ',change:'غيّر الصورة',pickAny:'اختار أي صورة من صور التريتمنت أو دوّر على فيلم',searching:'بدوّر...',noImgs:'مفيش صور. جرّب اسم فيلم تاني.',frames:'فريم',dedupe:'شيل الصور المكررة'},
-en:{home:'New brief',settings:'Settings',intro:'Type the brief or record it with your voice. If there is a ready script or copy, paste it in the second box and it will be kept as is.',brand:'Brand / client',brandPh:'e.g. Vimto',brief:'Brief',briefPh:'The idea, message, audience, tone, anything on your mind...',micStart:'● Record your voice',micStop:'■ Stop recording',micIdle:'Writes your words as you speak',micOn:'Listening...',micDone:'Recorded. Keep recording or edit by hand',micErr:'Recording stopped: ',micNo:'Recording needs Chrome or Safari',script:'Script / copy (optional)',scriptPh:'Paste the agency dialogue here if you have it',len:'Length',l30:'30 seconds',l60:'45–60 seconds',l90:'90 seconds',l15:'15 seconds',dia:'Dialogue language',dEg:'Arabic — Egyptian',dGulf:'Arabic — Gulf',dMsa:'Arabic — Standard',dEn:'English',go:'Make the treatment',none:'No saved treatments yet.',pdf:'Download PDF',save:'Save',cred:'Film names on stills',logo:'Brand logo',keysNote:'Keys are saved on this device only. They are never uploaded to the site and nobody else sees them.',tmdbHint:'(v3 key or Read Access Token)',model:'Writing model',dir:'Director name on the treatment',auto:'Let Claude pick the best still for each frame (it looks at the images)',ok:'Save',cancel:'Cancel',pqPh:'Film title in English, e.g. Drive 2011',search:'Search',upload:'Upload image',close:'Close',needKey:'Add your Claude API key in Settings',needTmdb:'Add your TMDB key in Settings',needBrief:'Write the brief first',writing:'Claude is writing the treatment...',chars:' characters',imgs:'Fetching real film stills...',imgsAuto:'Fetching real film stills and letting Claude pick...',full:'Storage is full — delete old treatments or use fewer uploaded images',saved:'Saved',change:'Change still',pickAny:'Pick any still from this treatment or search a film',searching:'Searching...',noImgs:'No stills found. Try another film title.',frames:'frames',dedupe:'Remove repeated stills'}};
+ar:{home:'بريف جديد',settings:'الإعدادات',intro:'اكتب البريف أو سجّله بصوتك. لو فيه سكريبت أو كوبي جاهز حطه في الخانة التانية وهيتساب زي ما هو.',brand:'البراند / العميل',brandPh:'مثلاً: Vimto',brief:'البريف',briefPh:'الفكرة، الرسالة، الجمهور، التون، أي حاجة في دماغك...',micStart:'● سجّل بصوتك',micStop:'■ وقّف التسجيل',micIdle:'بيكتب كلامك وإنت بتتكلم',micOn:'بسمعك...',micDone:'اتسجل. تقدر تكمل تسجيل أو تعدّل بإيدك',micErr:'التسجيل وقف: ',micNo:'التسجيل محتاج Chrome أو Safari',script:'السكريبت / الكوبي (اختياري)',scriptPh:'لو الحوار جاهز من الوكالة الصقه هنا',len:'المدة',l30:'30 ثانية',l60:'45–60 ثانية',l90:'90 ثانية',l15:'15 ثانية',dia:'لغة الحوار',dEg:'عربي — عامية مصرية',dGulf:'عربي — خليجي',dMsa:'عربي — فصحى',dEn:'English',go:'اعمل التريتمنت',none:'لسه مفيش تريتمنتات محفوظة.',pdf:'نزّل PDF',save:'احفظ',cred:'أسماء الأفلام على الصور',logo:'لوجو البراند',keysNote:'المفاتيح بتتحفظ على الجهاز ده بس، مش بتترفع على الموقع ولا حد غيرك يشوفها.',tmdbHint:'(v3 key أو Read Access Token)',model:'موديل الكتابة',dir:'اسم المخرج على التريتمنت',auto:'Claude يختار أنسب صورة لكل فريم بنفسه (بيشوف الصور)',ok:'حفظ',cancel:'إلغاء',pqPh:'اسم فيلم بالإنجليزي، مثلاً Drive 2011',search:'دوّر',upload:'ارفع صورة',close:'قفل',needKey:'حط Claude API key من الإعدادات',needTmdb:'حط TMDB key من الإعدادات',needBrief:'اكتب البريف الأول',writing:'Claude بيكتب التريتمنت...',chars:' حرف',imgs:'بجيب صور من أفلام حقيقية...',imgsAuto:'بجيب صور من أفلام حقيقية وClaude بيختار الأنسب...',full:'المساحة اتملت — امسح تريتمنتات قديمة أو قلل الصور المرفوعة',saved:'اتحفظ',change:'غيّر الصورة',pickAny:'اختار أي صورة من صور التريتمنت أو دوّر على فيلم',searching:'بدوّر...',noImgs:'مفيش صور. جرّب اسم فيلم تاني.',frames:'فريم',dedupe:'شيل الصور المكررة',upBtn:'⇪ ارفع بريف (Word / PDF)',upIdle:'Word بيتحط نصه في الخانة، وPDF بيتبعت لـ Claude زي ما هو',upDocx:'اتحط نص الملف في خانة البريف',upPdf:'الـ PDF هيتبعت لـ Claude مع البريف',upErr:'مقدرتش أقرا الملف: ',upBad:'الملف لازم يبقى Word (.docx) أو PDF أو txt',remove:'شيل',export:'⇩ Export',pdf:'PDF (للعرض)',pptx:'Keynote / PowerPoint (.pptx) — قابل للتعديل',building:'بجهّز ملف الـ Keynote... ',built:'اتنزّل الملف. افتحه في Keynote'},
+en:{home:'New brief',settings:'Settings',intro:'Type the brief or record it with your voice. If there is a ready script or copy, paste it in the second box and it will be kept as is.',brand:'Brand / client',brandPh:'e.g. Vimto',brief:'Brief',briefPh:'The idea, message, audience, tone, anything on your mind...',micStart:'● Record your voice',micStop:'■ Stop recording',micIdle:'Writes your words as you speak',micOn:'Listening...',micDone:'Recorded. Keep recording or edit by hand',micErr:'Recording stopped: ',micNo:'Recording needs Chrome or Safari',script:'Script / copy (optional)',scriptPh:'Paste the agency dialogue here if you have it',len:'Length',l30:'30 seconds',l60:'45–60 seconds',l90:'90 seconds',l15:'15 seconds',dia:'Dialogue language',dEg:'Arabic — Egyptian',dGulf:'Arabic — Gulf',dMsa:'Arabic — Standard',dEn:'English',go:'Make the treatment',none:'No saved treatments yet.',pdf:'Download PDF',save:'Save',cred:'Film names on stills',logo:'Brand logo',keysNote:'Keys are saved on this device only. They are never uploaded to the site and nobody else sees them.',tmdbHint:'(v3 key or Read Access Token)',model:'Writing model',dir:'Director name on the treatment',auto:'Let Claude pick the best still for each frame (it looks at the images)',ok:'Save',cancel:'Cancel',pqPh:'Film title in English, e.g. Drive 2011',search:'Search',upload:'Upload image',close:'Close',needKey:'Add your Claude API key in Settings',needTmdb:'Add your TMDB key in Settings',needBrief:'Write the brief first',writing:'Claude is writing the treatment...',chars:' characters',imgs:'Fetching real film stills...',imgsAuto:'Fetching real film stills and letting Claude pick...',full:'Storage is full — delete old treatments or use fewer uploaded images',saved:'Saved',change:'Change still',pickAny:'Pick any still from this treatment or search a film',searching:'Searching...',noImgs:'No stills found. Try another film title.',frames:'frames',dedupe:'Remove repeated stills',upBtn:'⇪ Upload brief (Word / PDF)',upIdle:'Word text goes into the box; PDFs are sent to Claude as they are',upDocx:'File text added to the brief box',upPdf:'The PDF will be sent to Claude with the brief',upErr:'Could not read the file: ',upBad:'Use a Word (.docx), PDF or txt file',remove:'Remove',export:'⇩ Export',pdf:'PDF (for viewing)',pptx:'Keynote / PowerPoint (.pptx) — editable',building:'Building the Keynote file... ',built:'Downloaded. Open it in Keynote'}};
 const t=k=>(D[lang]&&D[lang][k])||D.ar[k]||k;
 function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='en'?'ltr':'rtl';
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
@@ -239,6 +246,20 @@ $('#bMic').onclick=()=>{
   rec.start();recOn=true;$('#bMic').classList.add('rec');$('#bMic').textContent=t('micStop');$('#micS').textContent=t('micOn');
 };
 
+/* ---------- brief upload ---------- */
+let att=null; // {name,data(base64)} for a PDF
+const loadJS=(u)=>new Promise((res,rej)=>{if(document.querySelector('script[src="'+u+'"]'))return res();const sc=document.createElement('script');sc.src=u;sc.onload=res;sc.onerror=()=>rej(new Error('load '+u));document.head.appendChild(sc)});
+const b64=buf=>{let s='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
+function showAtt(){$('#att').innerHTML=att?`<span>📄 ${esc(att.name)} <button type="button" id="attX">${esc(t('remove'))}</button></span>`:'';if(att)$('#attX').onclick=()=>{att=null;showAtt();$('#upS').textContent=t('upIdle')}}
+$('#bUp').onclick=()=>$('#fUp').click();
+$('#fUp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const n=f.name.toLowerCase();
+  try{
+    if(n.endsWith('.pdf')){att={name:f.name,data:b64(await f.arrayBuffer())};showAtt();$('#upS').textContent=t('upPdf');if(!$('#fBrand').value)$('#fBrand').value=f.name.replace(/\.[^.]+$/,'')}
+    else if(n.endsWith('.docx')){$('#upS').textContent='...';await loadJS('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js');const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});const ta=$('#fBrief');ta.value=(ta.value?ta.value.trimEnd()+'\n\n':'')+'['+f.name+']\n'+r.value.trim();$('#upS').textContent=t('upDocx')}
+    else if(n.endsWith('.txt')){const ta=$('#fBrief');ta.value=(ta.value?ta.value.trimEnd()+'\n\n':'')+(await f.text()).trim();$('#upS').textContent=t('upDocx')}
+    else $('#upS').textContent=t('upBad');
+  }catch(err){$('#upS').textContent=t('upErr')+err.message}};
+
 /* ---------- Claude ---------- */
 async function claude(body,onText){
   if(!cfg.key)throw new Error(t('needKey'));
@@ -260,8 +281,9 @@ const SYS=`You are ALAADIN, an Egyptian commercial director who writes award-lev
 - The VISUAL SCRIPT is frame by frame: one frame per line of dialogue or per action beat (typically 20-40 frames for 45-60s). Camera directions in English (e.g. "Whip pan (transition)", "Crash zoom in", "Crash zoom out + tilt down", "Slow track in", "Static wide").
 - If the user supplies a script or copy, keep its dialogue word for word and only split it into frames and add directions.
 IMAGES: every frame will be illustrated with a REAL still from a real, well-known film or TV series fetched from TMDB. Never assume AI images. For each frame give 2 real film/series references whose existing stills would match the frame's look (location, lighting, lens, mood, characters' age/look). Keep the same character/setup mapped to the SAME film across frames for continuity (e.g. all close-ups of ش:١ from one film). Prefer visually distinctive, famous titles with many stills on TMDB. Use the exact English title and release year.
+For every frame give "who": the main visible person as "gender, age range, look" (e.g. "man, 50s, mustache, heavy build") or "" if no person is the focus. For casting, pick films where an actor of the SAME gender and similar age is prominent in many scenes. Never pick a film just for its famous poster; pick films whose ordinary scenes look like the frame. For the packshot, choose a calm, product-free setting still (table, light, mood) because the real product shot will be added later.
 Return ONLY valid JSON, no markdown, matching:
-{"brand":"","title":"short campaign name","tagline_ar":"","tagline_en":"","hello":"thank-you note to the brand, 2-3 lines, warm","approach":{"heading":"FILM STYLE | COMEDIC APPROACH | DESCRIPTION | CAMERA & RHYTHM","body":"","punch":"the bold closing sentence"},"approach2":{"heading":"","body":"","punch":""} or null,"references":[{"label":"CAMERA MOVEMENT REFERENCE","query":"a YouTube search query for a real reference"}],"frames":[{"speaker":"ش:١ or empty","line":"dialogue or empty","direction":"(Arabic stage direction) or empty","camera":"English camera move or empty","arrow":"left|right|up|down|none","shot":"English visual description of the still needed","films":[{"title":"","year":2011}]}],"packshot":{"line_ar":"","films":[{"title":"","year":0}]},"locations":[{"name":"KOSHK","shot":"","films":[{"title":"","year":0}]}],"casting":[{"role":"","desc":"age, look, energy in one line","films":[{"title":"","year":0}]}],"music":{"style":"","how":"","query":"YouTube search query"},"closing_film":{"title":"","year":0}}
+{"brand":"","title":"short campaign name","tagline_ar":"","tagline_en":"","hello":"thank-you note to the brand, 2-3 lines, warm","approach":{"heading":"FILM STYLE | COMEDIC APPROACH | DESCRIPTION | CAMERA & RHYTHM","body":"","punch":"the bold closing sentence"},"approach2":{"heading":"","body":"","punch":""} or null,"references":[{"label":"CAMERA MOVEMENT REFERENCE","query":"a YouTube search query for a real reference"}],"frames":[{"speaker":"ش:١ or empty","line":"dialogue or empty","direction":"(Arabic stage direction) or empty","camera":"English camera move or empty","arrow":"left|right|up|down|none","shot":"English visual description of the still needed","who":"","films":[{"title":"","year":2011}]}],"packshot":{"line_ar":"","films":[{"title":"","year":0}]},"locations":[{"name":"KOSHK","shot":"","films":[{"title":"","year":0}]}],"casting":[{"role":"","desc":"age, look, energy in one line","films":[{"title":"","year":0}]}],"music":{"style":"","how":"","query":"YouTube search query"},"closing_film":{"title":"","year":0}}
 Max 4 locations, max 4 casting roles.`;
 
 /* ---------- TMDB ---------- */
@@ -281,19 +303,26 @@ async function stills(title,year){
   const m=res[0];if(!m)return[];
   const im=await tmdb(`/${m.media_type}/${m.id}/images?include_image_language=null,en`).catch(()=>({backdrops:[]}));
   const name=(m.title||m.name)+' ('+(m.release_date||m.first_air_date||'').slice(0,4)+')';
-  const bd=(im.backdrops||[]).sort((a,b)=>(a.iso_639_1?1:0)-(b.iso_639_1?1:0));
+  // textless backdrops are real frames; ones tagged with a language are usually key art / posters with titles
+  let bd=(im.backdrops||[]).filter(b=>!b.iso_639_1);
+  if(bd.length<3)bd=bd.concat((im.backdrops||[]).filter(b=>b.iso_639_1).slice(0,3-bd.length));
   return bd.slice(0,14).map(b=>({path:b.file_path,film:name}));
 }
 async function candidates(films){
-  const out=[];for(const f of (films||[]).slice(0,3)){try{out.push(...await stills(f.title,f.year))}catch(e){if(e.message.includes('key'))throw e}}
+  const lists=[];for(const f of (films||[]).slice(0,3)){try{lists.push(await stills(f.title,f.year))}catch(e){if(e.message.includes('key'))throw e}}
+  // interleave films so the picker sees a mix
+  const out=[];for(let i=0;i<14;i++)for(const l of lists)if(l[i])out.push(l[i]);
   return out;
 }
-async function autoPick(shot,cands){
+async function autoPick(shot,cands,who){
   if(!cfg.auto||cands.length<2)return 0;
-  const c=cands.slice(0,12);
-  const content=[{type:'text',text:'Frame needed for a commercial treatment: "'+shot+'". Below are '+c.length+' real film stills numbered 0-'+(c.length-1)+'. Pick the ONE that best matches the frame (composition, subject, location, mood). Reply with JSON only: {"pick":n}'}];
-  c.forEach((x,i)=>{content.push({type:'text',text:'#'+i});content.push({type:'image',source:{type:'url',url:IMG+'w300'+x.path}})});
-  try{const t=await claude({model:'claude-haiku-5-5',max_tokens:50,messages:[{role:'user',content}]});const n=parseJSON(t).pick;return(n>=0&&n<c.length)?n:0}catch(e){return 0}
+  const c=cands.slice(0,16);
+  const rules='Rules, in order:\n1. REJECT anything that is not a real photographic frame from the film: posters, key art, collages, painted or illustrated art, images with titles, logos or any text, promotional composites, cutouts on plain backgrounds.\n'+
+   (who?'2. The main visible person MUST match this description: "'+who+'". Wrong gender is never acceptable; age must be roughly right. If no still matches, prefer a still with no clear person over a wrong person.\n':'')+
+   '3. Then pick the best match for composition, location, lighting and mood.';
+  const content=[{type:'text',text:'You are a commercial director picking a reference still for one frame of a treatment.\nFRAME: "'+shot+'"\n'+rules+'\nBelow are '+c.length+' candidate stills numbered 0-'+(c.length-1)+'. Reply with JSON only: {"pick":n} (or {"pick":-1} if every still breaks rule 1 or 2).'}];
+  c.forEach((x,i)=>{content.push({type:'text',text:'#'+i+' ('+x.film+')'});content.push({type:'image',source:{type:'url',url:IMG+'w300'+x.path}})});
+  try{const t=await claude({model:'claude-sonnet-5-5',max_tokens:40,messages:[{role:'user',content}]});const n=parseJSON(t).pick;return(n>=0&&n<c.length)?n:(n===-1?-1:0)}catch(e){return 0}
 }
 async function pool(items,n,fn){let i=0;const run=async()=>{while(i<items.length){const k=i++;await fn(items[k],k)}};await Promise.all(Array.from({length:n},run))}
 
@@ -302,16 +331,17 @@ function prog(t,p,s){$('#prog').classList.remove('hide');$('#progT').textContent
 $('#bGo').onclick=async()=>{
   $('#err').textContent='';
   if(!cfg.key||!cfg.tmdb){openSet();return}
-  const brief=$('#fBrief').value.trim();if(!brief){$('#err').textContent=t('needBrief');return}
+  const brief=$('#fBrief').value.trim()||(att?'(see the attached brief document)':'');if(!brief){$('#err').textContent=t('needBrief');return}
   $('#bGo').disabled=true;
   try{
     prog(t('writing'),.05);
     const user='BRAND: '+$('#fBrand').value+'\nLENGTH: '+$('#fLen').value+'\nDIALOGUE LANGUAGE: '+$('#fDia').value+'\nBRIEF:\n'+brief+($('#fScript').value.trim()?'\n\nSCRIPT/COPY (keep dialogue verbatim):\n'+$('#fScript').value.trim():'');
-    const txt=await claude({model:cfg.model,max_tokens:16000,system:SYS,messages:[{role:'user',content:user}]},o=>prog(t('writing'),Math.min(.45,.05+o.length/30000),o.length+t('chars')));
+    const content=att?[{type:'document',source:{type:'base64',media_type:'application/pdf',data:att.data},title:att.name},{type:'text',text:user+'\n\nThe attached PDF is the client brief. Read all of it.'}]:user;
+    const txt=await claude({model:cfg.model,max_tokens:16000,system:SYS,messages:[{role:'user',content}]},o=>prog(t('writing'),Math.min(.45,.05+o.length/30000),o.length+t('chars')));
     const tr=parseJSON(txt);tr.id=Date.now();tr.created=new Date().toLocaleDateString(lang==='en'?'en-GB':'ar-EG');tr.director=cfg.dir;
     const jobs=[];(tr.frames||[]).forEach(f=>jobs.push(f));if(tr.packshot)jobs.push(tr.packshot);(tr.locations||[]).forEach(l=>jobs.push(l));(tr.casting||[]).forEach(c=>jobs.push(c));
     let done=0;
-    await pool(jobs,4,async j=>{j.cands=await candidates(j.films);const k=await autoPick(j.shot||j.desc||j.line_ar||j.name||'',j.cands);j.img=j.cands[k]||null;done++;prog(t(cfg.auto?'imgsAuto':'imgs'),.45+.55*done/jobs.length,done+' / '+jobs.length)});
+    await pool(jobs,4,async j=>{j.cands=await candidates(j.films);const isCast=(tr.casting||[]).includes(j);const shot=isCast?('Casting reference portrait for the role '+j.role+': '+j.desc):(j.shot||j.line_ar||j.name||'');const who=j.who||(isCast?j.desc:'');let k=await autoPick(shot,j.cands,who);if(k<0){j.weak=true;k=0}j.img=j.cands[k]||null;done++;prog(t(cfg.auto?'imgsAuto':'imgs'),.45+.55*done/jobs.length,done+' / '+jobs.length)});
     if(tr.closing_film){const c=await candidates([tr.closing_film]);tr.closing=c[0]||null}
     T=tr;dedupe();saveT();showDeck();$('#prog').classList.add('hide');
   }catch(e){$('#err').textContent=e.message}
@@ -352,7 +382,7 @@ function showDeck(){
   S.push(`<div class="slide">${bgEl(T.vsImg||fr[0]?.img,'dim')}${pickBtn('vsImg')}<h2 class="t-big" style="top:22cqw;left:auto;right:8cqw">VISUAL SCRIPT</h2></div>`);
   fr.forEach((f,i)=>{const ar=arrows[f.arrow]||'';
     S.push(`<div class="slide frame">${bgEl(f.img)}${pickBtn('frames.'+i)}${f.camera?`<div class="cam">${ar&&(f.arrow==='up'||f.arrow==='down')?esc(ar):''}<span contenteditable="true" data-p="frames.${i}.camera">${esc(f.camera)}</span>${ar&&(f.arrow==='left'||f.arrow==='right')?' '+esc(ar):''}</div>`:''}<div class="bar"><div class="line" dir="auto">${f.speaker?`<span class="sp" contenteditable="true" data-p="frames.${i}.speaker">${esc(f.speaker)}</span><span class="sp">: </span>`:''}<span contenteditable="true" data-p="frames.${i}.line">${esc(f.line)}</span>${f.direction?` <span class="dir" contenteditable="true" data-p="frames.${i}.direction">${esc(f.direction)}</span>`:''}</div></div></div>`)});
-  if(T.packshot)S.push(`<div class="slide pack">${bgEl(T.packshot.img)}${pickBtn('packshot')}${T.logo?logo:''}<div class="pt" style="${T.logo?'bottom:23cqw':''}">${ed('packshot.line_ar',T.packshot.line_ar||T.tagline_ar,'ar')}${ed('tagline_en',T.tagline_en,'en')}</div></div>`);
+  if(T.packshot)S.push(`<div class="slide pack">${bgEl(T.packshot.img,'dim')}${pickBtn('packshot')}${T.logo?logo:''}<div class="pt" style="${T.logo?'bottom:23cqw':''}">${ed('packshot.line_ar',T.packshot.line_ar||T.tagline_ar,'ar')}${ed('tagline_en',T.tagline_en,'en')}</div></div>`);
   const L=T.locations||[];if(L.length)S.push(`<div class="slide coll" style="grid-template-rows:auto ${L.length>2?'1fr 1fr':'1fr'}"><h3>LOCATIONS</h3>${L.map((l,i)=>`<div class="cell" style="${L.length===3&&i===2?'grid-column:1/-1':''}">${l.img?`<img src="${esc(src(l.img,'w780'))}" alt=""><span class="credit">${esc(l.img.film||'')}</span>`:''}${pickBtn('locations.'+i)}<span class="lab" contenteditable="true" data-p="locations.${i}.name">${esc(l.name)}</span></div>`).join('')}</div>`);
   const C=T.casting||[];if(C.length)S.push(`<div class="slide cast"><h3>CASTING</h3><div class="ppl">${C.map((c,i)=>`<div class="cell">${c.img?`<img src="${esc(src(c.img,'w780'))}" alt=""><span class="credit">${esc(c.img.film||'')}</span>`:''}${pickBtn('casting.'+i)}<span class="lab" contenteditable="true" data-p="casting.${i}.role">${esc(c.role)}</span><div class="desc" contenteditable="true" data-p="casting.${i}.desc">${esc(c.desc)}</div></div>`).join('')}</div></div>`);
   if(T.music&&T.music.style)S.push(`<div class="slide ref">${bgEl(T.musicImg||fr[fr.length-3]?.img||f0,'dim')}${pickBtn('musicImg')}<h2 class="t-big" style="top:12cqw;font-size:4.5cqw">MUSIC STYLE</h2><p class="t-body" style="top:19cqw"><b contenteditable="true" data-p="music.style">${esc(T.music.style)}</b><br><span contenteditable="true" data-p="music.how">${esc(T.music.how)}</span></p><a class="click" style="top:auto;bottom:10cqw" href="https://www.youtube.com/results?search_query=${encodeURIComponent(T.music.query||'')}" target="_blank" rel="noopener">REFERENCE — CLICK HERE</a></div>`);
@@ -363,7 +393,84 @@ const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
 function setP(o,p,v){const ks=p.split('.');const last=ks.pop();const t=ks.reduce((a,k)=>a[k]=a[k]??{},o);t[last]=v}
 let svT;$('#deck').addEventListener('input',e=>{const p=e.target.dataset.p;if(p){setP(T,p,e.target.innerText);clearTimeout(svT);svT=setTimeout(saveT,1500)}});
 $('#cCred').onchange=()=>$('#deck').classList.toggle('nocred',!$('#cCred').checked);
+$('#bExp').onclick=e=>{e.stopPropagation();$('#ddExp').classList.toggle('hide')};
+document.addEventListener('click',()=>$('#ddExp').classList.add('hide'));
 $('#bPdf').onclick=()=>{saveT();window.print()};
+$('#bPptx').onclick=()=>exportPptx().catch(e=>{$('#dStat').textContent='PPTX: '+e.message});
+
+/* ---------- Keynote / PowerPoint export (editable) ---------- */
+async function img64(im,w){
+  if(!im)return null;if(im.data)return im.data;
+  const u='https://wsrv.nl/?url='+encodeURIComponent(IMG+'w1280'+im.path)+'&w='+(w||1600)+'&output=jpg&q=85';
+  const r=await fetch(u);if(!r.ok)throw new Error('image '+r.status);const b=await r.blob();
+  return await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)});
+}
+async function exportPptx(){
+  saveT();$('#dStat').textContent=t('building');
+  await loadJS('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
+  const P=new PptxGenJS();P.layout='LAYOUT_WIDE';P.title=(T.brand||'')+' — Director\'s Treatment';
+  const W=13.333,H=7.5,Y='FFC21A',TF='Impact',BF='Helvetica Neue',AF='Geeza Pro';
+  const fr=T.frames||[],f0=(fr.find(f=>f.img)||{}).img,d=(T.director||cfg.dir||'').toUpperCase();
+  const isAr=s=>/[\u0600-\u06FF]/.test(s||'');
+  const cache=new Map();let n=0;
+  const get=async(im,w)=>{if(!im)return null;const k=(im.path||im.data||'').slice(0,80)+w;if(!cache.has(k))cache.set(k,img64(im,w).catch(()=>null));const v=await cache.get(k);$('#dStat').textContent=t('building')+(++n);return v};
+  const bg=async(s,im,dim)=>{const data=await get(im);if(data)s.addImage({data,x:0,y:0,w:W,h:H,sizing:{type:'cover',w:W,h:H}});if(dim)s.addShape(P.ShapeType.rect,{x:0,y:0,w:W,h:H,fill:{color:'000000',transparency:dim}})};
+  const credit=(s,im)=>{if(im&&im.film&&$('#cCred').checked)s.addText(im.film,{x:W-3.6,y:0.15,w:3.45,h:0.3,fontFace:BF,fontSize:9,color:'FFFFFF',align:'right',fill:{color:'000000',transparency:45}})};
+  const big=(s,txt,y,sz)=>s.addText(txt||'',{x:0.8,y,w:W-1.6,h:1.1,fontFace:TF,fontSize:sz||54,color:'FFFFFF',align:'left',valign:'top'});
+  const body=(s,txt,punch,y)=>s.addText([{text:(txt||'')+' ',options:{}},{text:punch||'',options:{bold:true}}],{x:0.8,y,w:W*0.62,h:3.2,fontFace:BF,fontSize:18,color:'FFFFFF',valign:'top',align:isAr(txt)?'right':'left',rtlMode:isAr(txt)});
+  let s;
+  // cover
+  s=P.addSlide();s.background={color:'000000'};await bg(s,T.coverImg||f0,45);credit(s,T.coverImg||f0);
+  if(T.logo)s.addImage({data:T.logo,x:0.8,y:3.3,w:3,h:1.6,sizing:{type:'contain',w:3,h:1.6}});else big(s,(T.brand||'').toUpperCase(),3.4,66);
+  s.addText("DIRECTOR'S TREATMENT\nBY "+d,{x:0.8,y:5.2,w:7,h:1,fontFace:BF,fontSize:20,bold:true,color:'FFFFFF',valign:'top'});
+  // hello
+  s=P.addSlide();s.background={color:'000000'};await bg(s,T.helloImg||fr[3]?.img||f0,70);big(s,'HELLO '+(T.brand||'').toUpperCase(),2.2);body(s,T.hello,'',3.3);
+  // tagline
+  s=P.addSlide();s.background={color:'000000'};if(T.logo)s.addImage({data:T.logo,x:W/2-1.5,y:0.9,w:3,h:1.5,sizing:{type:'contain',w:3,h:1.5}});
+  s.addText(T.tagline_ar||'',{x:0.5,y:2.6,w:W-1,h:1.8,fontFace:AF,fontSize:60,bold:true,color:Y,align:'center',rtlMode:isAr(T.tagline_ar)});
+  s.addText((T.tagline_en||'').toUpperCase(),{x:0.5,y:4.5,w:W-1,h:0.8,fontFace:TF,fontSize:26,color:'FFFFFF',align:'center'});
+  // approach
+  for(const [i,k] of ['approach','approach2'].entries()){const a=T[k];if(!a||!a.body)continue;s=P.addSlide();s.background={color:'000000'};const im=T[k+'Img']||fr[(i+1)*7]?.img||f0;await bg(s,im,55);credit(s,im);big(s,a.heading,1.6);body(s,a.body,a.punch,2.8)}
+  // references
+  for(const [i,r] of (T.references||[]).entries()){s=P.addSlide();s.background={color:'000000'};const im=T['ref'+i+'Img']||fr[2+i*5]?.img||f0;await bg(s,im,55);credit(s,im);big(s,r.label,2.4,40);
+    s.addText('CLICK HERE',{x:0.8,y:3.8,w:4,h:0.5,fontFace:BF,fontSize:18,bold:true,color:'4EA3FF',hyperlink:{url:'https://www.youtube.com/results?search_query='+encodeURIComponent(r.query||'')}})}
+  // visual script divider
+  s=P.addSlide();s.background={color:'000000'};await bg(s,T.vsImg||fr[0]?.img,50);s.addText('VISUAL SCRIPT',{x:W-7.8,y:2.6,w:7,h:1.2,fontFace:TF,fontSize:60,color:'FFFFFF',align:'right'});
+  // frames
+  const arrows={left:'←',right:'→',up:'↑',down:'↓'};
+  for(const f of fr){s=P.addSlide();s.background={color:'000000'};await bg(s,f.img);credit(s,f.img);
+    s.addShape(P.ShapeType.rect,{x:0,y:H*0.885,w:W,h:H*0.115,fill:{color:'000000'}});
+    const runs=[];if(f.speaker)runs.push({text:f.speaker+': ',options:{color:Y}});if(f.line)runs.push({text:f.line+' ',options:{color:'FFFFFF'}});if(f.direction)runs.push({text:f.direction,options:{color:Y}});
+    const ar=isAr((f.line||'')+(f.direction||'')+(f.speaker||''));
+    if(runs.length)s.addText(runs,{x:0.4,y:H*0.885,w:W-0.8,h:H*0.115,fontFace:ar?AF:BF,fontSize:18,bold:true,align:'center',valign:'middle',rtlMode:ar});
+    if(f.camera){const a=arrows[f.arrow]||'';const tx=(a&&(f.arrow==='up'||f.arrow==='down')?a+' ':'')+f.camera+(a&&(f.arrow==='left'||f.arrow==='right')?' '+a:'');
+      s.addText(tx,{x:W-7.4,y:H*0.75,w:6.8,h:0.6,fontFace:TF,fontSize:24,color:'FFFFFF',align:'right',shadow:{type:'outer',color:'000000',opacity:0.8,blur:6,offset:1,angle:90}})}}
+  // packshot
+  if(T.packshot){s=P.addSlide();s.background={color:'000000'};await bg(s,T.packshot.img,45);credit(s,T.packshot.img);
+    if(T.logo)s.addImage({data:T.logo,x:W-4.2,y:4.8,w:3.4,h:1.6,sizing:{type:'contain',w:3.4,h:1.6}});
+    s.addText(T.packshot.line_ar||T.tagline_ar||'',{x:W-9.2,y:T.logo?2.8:4.2,w:8.4,h:1.4,fontFace:AF,fontSize:42,bold:true,color:'FFFFFF',align:'right',rtlMode:true});
+    s.addText((T.tagline_en||'').toUpperCase(),{x:W-9.2,y:T.logo?4.2:5.6,w:8.4,h:0.5,fontFace:TF,fontSize:18,color:'FFFFFF',align:'right'})}
+  // locations
+  const L=T.locations||[];if(L.length){s=P.addSlide();s.background={color:'000000'};s.addText('LOCATIONS',{x:0,y:0.15,w:W,h:0.8,fontFace:TF,fontSize:32,color:'FFFFFF',align:'center'});
+    const rows=L.length>2?2:1,cw=(W-0.1)/2,ch=(H-1.05-(rows-1)*0.05)/rows;
+    for(const [i,l] of L.entries()){const full=L.length===3&&i===2;const x=full?0:(i%2)*(cw+0.1),y=1.05+Math.floor(i/2)*(ch+0.05),w=full?W:cw;
+      const data=await get(l.img,1000);if(data)s.addImage({data,x,y,w,h:ch,sizing:{type:'cover',w,h:ch}});
+      s.addText((l.name||'').toUpperCase(),{x:x+w/2-2.2,y:y+ch/2-0.3,w:4.4,h:0.6,fontFace:TF,fontSize:22,color:'000000',fill:{color:Y},align:'center',valign:'middle'})}}
+  // casting
+  const C=T.casting||[];if(C.length){s=P.addSlide();s.background={color:'000000'};s.addText('CASTING',{x:0.5,y:H/2-0.6,w:2.6,h:1.2,fontFace:TF,fontSize:44,color:'FFFFFF'});
+    const x0=3.2,cw=(W-x0-(C.length-1)*0.06)/C.length;
+    for(const [i,c] of C.entries()){const x=x0+i*(cw+0.06);const data=await get(c.img,800);if(data)s.addImage({data,x,y:0,w:cw,h:H,sizing:{type:'cover',w:cw,h:H}});
+      s.addShape(P.ShapeType.rect,{x,y:H-2.2,w:cw,h:2.2,fill:{color:'000000',transparency:25}});
+      s.addText(c.role||'',{x:x+0.2,y:H-2.1,w:cw-0.4,h:0.5,fontFace:isAr(c.role)?AF:TF,fontSize:18,bold:true,color:'000000',fill:{color:Y},align:'center',rtlMode:isAr(c.role)});
+      s.addText(c.desc||'',{x:x+0.15,y:H-1.5,w:cw-0.3,h:1.4,fontFace:BF,fontSize:11,color:'FFFFFF',valign:'top'})}}
+  // music
+  if(T.music&&T.music.style){s=P.addSlide();s.background={color:'000000'};const im=T.musicImg||fr[fr.length-3]?.img||f0;await bg(s,im,60);big(s,'MUSIC STYLE',1.2,44);body(s,T.music.style+'\n'+(T.music.how||''),'',2.3);
+    s.addText('REFERENCE — CLICK HERE',{x:0.8,y:5.8,w:5,h:0.5,fontFace:BF,fontSize:16,bold:true,color:'4EA3FF',hyperlink:{url:'https://www.youtube.com/results?search_query='+encodeURIComponent(T.music.query||'')}})}
+  // thanks
+  s=P.addSlide();s.background={color:'000000'};await bg(s,T.closing||f0,55);s.addText('THANK YOU',{x:0,y:H/2-0.9,w:W,h:1.8,fontFace:TF,fontSize:96,color:'FFFFFF',align:'center',valign:'middle'});
+  await P.writeFile({fileName:((T.brand||'Treatment').replace(/[^\w\u0600-\u06FF -]/g,'')+' Treatment by '+(cfg.dir||'Alaadin')+'.pptx')});
+  $('#dStat').textContent=t('built');
+}
 
 /* ---------- logo ---------- */
 $('#bLogo').onclick=()=>$('#fLogo').click();
