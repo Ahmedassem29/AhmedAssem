@@ -286,7 +286,7 @@ const SYS=`You are ALAADIN, an Egyptian commercial director who writes award-lev
 - Script/dialogue in the DIALOGUE LANGUAGE the user specifies, written naturally as people really speak it. For Arabic: speakers labeled like ش:١ / ش:٢ or by role (الراديو / Voice-over / الأب), stage directions in Arabic between parentheses. For English: speakers labeled like GUY 1 / GUY 2 / VO, stage directions in English between parentheses. tagline_ar holds the main tagline in the dialogue language; tagline_en is its English line.
 - The VISUAL SCRIPT is frame by frame: one frame per line of dialogue or per action beat (typically 20-40 frames for 45-60s). Camera directions in English (e.g. "Whip pan (transition)", "Crash zoom in", "Crash zoom out + tilt down", "Slow track in", "Static wide").
 - If the user supplies a script or copy, keep its dialogue word for word and only split it into frames and add directions.
-IMAGES: every frame will be illustrated with a REAL still from a real, well-known film or TV series fetched from TMDB. Never assume AI images. For each frame give 2 real film/series references whose existing stills would match the frame's look (location, lighting, lens, mood, characters' age/look). Keep the same character/setup mapped to the SAME film across frames for continuity (e.g. all close-ups of ش:١ from one film). Prefer visually distinctive, famous titles with many stills on TMDB. Use the exact English title and release year.
+IMAGES: every frame will be illustrated with a REAL frame from a real film, taken from FILMGRAB full-film galleries (60-140 frames per film), so pick films where this kind of shot really happens, ideally a scene type that recurs in the film. Never assume AI images. For each frame give 2 real film/series references whose existing stills would match the frame's look (location, lighting, lens, mood, characters' age/look). Keep the same character/setup mapped to the SAME film across frames for continuity (e.g. all close-ups of ش:١ from one film). Choose films ONLY from the FILMGRAB LIST given below. Use the exact English title and release year.
 For every frame give "who": the main visible person as "gender, age range, look" (e.g. "man, 50s, mustache, heavy build") or "" if no person is the focus. For casting, pick films where an actor of the SAME gender and similar age is prominent in many scenes. Never pick a film just for its famous poster; pick films whose ordinary scenes look like the frame. For the packshot, choose a calm, product-free setting still (table, light, mood) because the real product shot will be added later.
 Return ONLY valid JSON, no markdown, matching:
 {"brand":"","title":"short campaign name","tagline_ar":"","tagline_en":"","hello":"thank-you note to the brand, 2-3 lines, warm","approach":{"heading":"FILM STYLE | COMEDIC APPROACH | DESCRIPTION | CAMERA & RHYTHM","body":"","punch":"the bold closing sentence"},"approach2":{"heading":"","body":"","punch":""} or null,"references":[{"label":"CAMERA MOVEMENT REFERENCE","query":"a YouTube search query for a real reference"}],"frames":[{"speaker":"ش:١ or empty","line":"dialogue or empty","direction":"(Arabic stage direction) or empty","camera":"English camera move or empty","arrow":"left|right|up|down|none","shot":"English visual description of the still needed","who":"","films":[{"title":"","year":2011}]}],"packshot":{"line_ar":"","films":[{"title":"","year":0}]},"locations":[{"name":"KOSHK","shot":"","films":[{"title":"","year":0}]}],"casting":[{"role":"","desc":"age, look, energy in one line","films":[{"title":"","year":0}]}],"music":{"style":"","how":"","query":"YouTube search query"},"closing_film":{"title":"","year":0}}
@@ -314,40 +314,80 @@ async function stills(title,year){
   if(bd.length<3)bd=bd.concat((im.backdrops||[]).filter(b=>b.iso_639_1).slice(0,3-bd.length));
   return bd.slice(0,20).map(b=>({path:b.file_path,film:name}));
 }
+/* ---------- FILMGRAB: whole-film galleries of real frames (60-140 per film) ---------- */
+const JINA='https://r.jina.ai/';
+const norm=x=>String(x||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/&/g,'and').replace(/^(the|a|an) /,'').replace(/[^a-z0-9]+/g,'');
+let FG=null;
+async function jina(url){for(let k=0;k<2;k++){const r=await fetch(JINA+url);if(r.ok)return r.text();if(r.status===429){await new Promise(z=>setTimeout(z,4000));continue}throw new Error('reader '+r.status)}throw new Error('reader busy')}
+async function fgIndex(){
+  if(FG)return FG;
+  const c=LS.get('tr.fg',null);if(c&&Date.now()-c.at<7*864e5&&c.list&&c.list.length>1000){FG=c.list;return FG}
+  try{const t=await jina('https://film-grab.com/movies-a-z/');const seen=new Set();FG=[];
+    for(const m of t.matchAll(/\[([^\]]+)\]\((https:\/\/film-grab\.com\/\d{4}\/\d{2}\/\d{2}\/[^)\s]+)\)/g)){if(seen.has(m[2]))continue;seen.add(m[2]);FG.push([m[1].trim(),m[2].replace('https://film-grab.com/','')])}
+    if(FG.length>1000)LS.set('tr.fg',{at:Date.now(),list:FG})}catch(e){FG=[]}
+  return FG;
+}
+function fgFind(title){if(!FG||!FG.length)return null;const n=norm(title);if(!n)return null;
+  let h=FG.find(f=>norm(f[0])===n);if(h)return h;
+  h=FG.find(f=>{const m=norm(f[0]);return m.startsWith(n)||n.startsWith(m)&&m.length>5||m.includes(n)&&n.length>6});return h||null}
+const galCache=new Map();
+function gallery(path,name){
+  if(!galCache.has(path))galCache.set(path,jina('https://film-grab.com/'+path).then(t=>{
+    const all=[...new Set([...t.matchAll(/https:\/\/film-grab\.com\/wp-content\/uploads\/[^\s)"'\]]+?\.(?:jpe?g|png|webp)/gi)].map(z=>z[0]))].filter(u=>!/logo|icon|cropped|avatar|banner/i.test(u));
+    let th=all.filter(u=>u.includes('/thumb/'));
+    let out=th.map(u=>({path:u.replace('/thumb/','/'),th:u,film:name,fg:1}));
+    if(!out.length)out=all.filter(u=>!/-\d{2,4}x\d{2,4}\./.test(u)).map(u=>({path:u,th:u,film:name,fg:1}));
+    return out}).catch(()=>[]));
+  return galCache.get(path);
+}
+async function filmStills(f){
+  await fgIndex();const hit=fgFind(f.title);
+  if(hit){let g=await gallery(hit[1],hit[0]+(f.year?' ('+f.year+')':''));if(g.length){
+    if(g.length>45){const step=g.length/45;g=Array.from({length:45},(_,i)=>g[Math.floor(i*step)])}return g}}
+  return stills(f.title,f.year);  // TMDB fallback
+}
+const thumb=x=>x.th||(IMG+'w300'+x.path);
 async function candidates(films){
-  const lists=[];for(const f of (films||[]).slice(0,3)){try{lists.push(await stills(f.title,f.year))}catch(e){if(e.message.includes('key'))throw e}}
-  // interleave films so the picker sees a mix
-  const out=[];for(let i=0;i<20;i++)for(const l of lists)if(l[i])out.push(l[i]);
+  const lists=[];for(const f of (films||[]).slice(0,3)){try{lists.push(await filmStills(f))}catch(e){if(e.message.includes('key'))throw e}}
+  const out=[];for(let i=0;i<45;i++)for(const l of lists)if(l[i])out.push(l[i]);
   return out;
 }
 const PASS=6;
 // Claude scores every candidate 0-10 against the frame; only real matches pass
-async function rate(shot,c,who){
+async function rate(shot,c,who,model){
   const content=[{type:'text',text:'You are a strict commercial director checking reference stills for ONE frame of a treatment.\nFRAME NEEDED: "'+shot+'"'+(who?'\nMAIN PERSON: "'+who+'"':'')+'\nScore every still 0-10 for how well it shows THIS frame to a client:\n10 = same kind of action, setting and framing\n6 = clearly the same kind of scene (location + action + mood), a client would get it\n3 = only the mood or colour is similar\n0 = poster, key art, illustration, collage, text/logos, or a different scene\n'+(who?'Wrong gender of the main person = 0. Age far off = max 3.\n':'')+'Do not be generous: a nice image of a different scene is 0-3.\nReply with JSON only: {"scores":[s0,s1,...]} with exactly '+c.length+' numbers.'}];
-  c.forEach((x,i)=>{content.push({type:'text',text:'#'+i+' ('+x.film+')'});content.push({type:'image',source:{type:'url',url:IMG+'w300'+x.path}})});
-  try{const r=parseJSON(await claude({model:'claude-sonnet-5-5',max_tokens:300,messages:[{role:'user',content}]}));return (r.scores||[]).map(Number)}catch(e){return []}
+  c.forEach((x,i)=>{content.push({type:'text',text:'#'+i});content.push({type:'image',source:{type:'url',url:thumb(x)}})});
+  try{const r=parseJSON(await claude({model:model||'claude-sonnet-5-5',max_tokens:1500,messages:[{role:'user',content}]}));return (r.scores||[]).map(Number)}catch(e){return []}
 }
+// cheap wide screen with Haiku, then Sonnet re-checks the best few
+async function rateAll(shot,c,who){
+  const out=c.map(x=>({...x,score:0}));
+  for(let i=0;i<out.length;i+=30){const part=out.slice(i,i+30);const sc=await rate(shot,part,who,'claude-haiku-5-5');part.forEach((x,k)=>x.score=Number.isFinite(sc[k])?sc[k]:0)}
+  const top=[...out].sort((a,b)=>b.score-a.score).filter(x=>x.score>=4).slice(0,8);
+  if(top.length){const sc=await rate(shot,top,who,'claude-sonnet-5-5');top.forEach((x,k)=>{if(Number.isFinite(sc[k]))x.score=sc[k]})}
+  return out.sort((a,b)=>b.score-a.score);
+}
+function fgListText(){return (FG||[]).map(f=>f[0]).join(' | ')}
 // ask for new films when the first ones have no matching frame
 async function moreFilms(shot,who,tried){
-  const ask='I need a REAL film or TV still for this commercial frame: "'+shot+'"'+(who?' (main person: '+who+')':'')+'.\nI search TMDB backdrops, a limited set (10-40) of official stills per title, so the scene must be central or recurring in the title, not a one-second moment.\nAlready tried with no matching still: '+tried.join('; ')+'.\nSuggest 4 OTHER well-known titles where a frame like this is very likely among the official stills. Prefer titles whose everyday setting IS this scene (e.g. family dinner dramas for a dinner table). JSON only: {"films":[{"title":"","year":0}]}';
-  try{return (parseJSON(await claude({model:'claude-sonnet-5-5',max_tokens:400,messages:[{role:'user',content:ask}]})).films||[]).slice(0,4)}catch(e){return []}
+  await fgIndex();
+  const ask='I need a REAL film still for this commercial frame: "'+shot+'"'+(who?' (main person: '+who+')':'')+'.\nI search FILMGRAB galleries (60-140 frames covering each whole film). Pick ONLY titles from the FILMGRAB LIST in the system prompt, spelled exactly, where a frame like this almost certainly exists (the scene type is central or recurring in the film).\nAlready tried with no matching frame: '+tried.join('; ')+'.\nSuggest 4 OTHER titles. JSON only: {"films":[{"title":"","year":0}]}';
+  const sys=FG&&FG.length?[{type:'text',text:'FILMGRAB LIST: '+fgListText(),cache_control:{type:'ephemeral'}}]:undefined;
+  try{return (parseJSON(await claude({model:'claude-sonnet-5-5',max_tokens:400,...(sys?{system:sys}:{}),messages:[{role:'user',content:ask}]})).films||[]).slice(0,4)}catch(e){return []}
 }
 async function findStill(j,shot,who,used,keep){
   if(!cfg.auto){j.cands=await candidates(j.films);j.img=j.cands.find(c=>!used.has(c.path))||null;if(j.img)used.add(j.img.path);return}
   let found=(keep||[]).filter(x=>x.score>=0);const tried=[];
-  const rounds=[(j.films||[]).slice(0,3)];
   for(let r=0;r<3;r++){
-    let films=rounds[r];
-    if(r>0){if(found.some(x=>x.score>=PASS&&!used.has(x.path)))break;films=await moreFilms(shot,who,tried)}
+    if(found.some(x=>x.score>=PASS&&!used.has(x.path)))break;
+    const films=r===0?(j.films||[]).slice(0,3):await moreFilms(shot,who,tried);
     if(!films||!films.length)continue;
     tried.push(...films.map(f=>f.title+(f.year?' ('+f.year+')':'')));
-    const c=(await candidates(films)).filter(x=>!found.some(y=>y.path===x.path)).slice(0,24);
+    const c=(await candidates(films)).filter(x=>!found.some(y=>y.path===x.path)&&!used.has(x.path)).slice(0,90);
     if(!c.length)continue;
-    const sc=await rate(shot,c,who);c.forEach((x,i)=>x.score=Number.isFinite(sc[i])?sc[i]:0);
-    found=found.concat(c).sort((a,b)=>b.score-a.score);
-    if(r===0)rounds.push(null,null);
+    found=found.concat(await rateAll(shot,c,who)).sort((a,b)=>b.score-a.score);
   }
-  j.cands=found;
+  j.cands=found.slice(0,40);
   const best=found.find(x=>x.score>=PASS&&!used.has(x.path));
   j.img=best||null;j.weak=!best;if(best)used.add(best.path);
 }
@@ -364,7 +404,9 @@ $('#bGo').onclick=async()=>{
     prog(t('writing'),.05);
     const user='BRAND: '+$('#fBrand').value+'\nLENGTH: '+$('#fLen').value+'\nDIALOGUE LANGUAGE: '+$('#fDia').value+'\nBRIEF:\n'+brief+($('#fScript').value.trim()?'\n\nSCRIPT/COPY (keep dialogue verbatim):\n'+$('#fScript').value.trim():'');
     const content=att?[{type:'document',source:{type:'base64',media_type:'application/pdf',data:att.data},title:att.name},{type:'text',text:user+'\n\nThe attached PDF is the client brief. Read all of it.'}]:user;
-    const txt=await claude({model:cfg.model,max_tokens:16000,system:SYS,messages:[{role:'user',content}]},o=>prog(t('writing'),Math.min(.45,.05+o.length/30000),o.length+t('chars')));
+    prog(t('writing'),.03,'FILMGRAB');await fgIndex();
+    const sysBlocks=[{type:'text',text:SYS}];if(FG&&FG.length)sysBlocks.push({type:'text',text:'FILMGRAB LIST (choose EVERY film reference from this list, spelled exactly — these films have full galleries of real frames): '+fgListText(),cache_control:{type:'ephemeral'}});
+    const txt=await claude({model:cfg.model,max_tokens:16000,system:sysBlocks,messages:[{role:'user',content}]},o=>prog(t('writing'),Math.min(.45,.05+o.length/30000),o.length+t('chars')));
     const tr=parseJSON(txt);tr.id=Date.now();tr.created=new Date().toLocaleDateString(lang==='en'?'en-GB':'ar-EG');tr.director=cfg.dir;
     const jobs=[];(tr.frames||[]).forEach(f=>jobs.push(f));if(tr.packshot)jobs.push(tr.packshot);(tr.locations||[]).forEach(l=>jobs.push(l));(tr.casting||[]).forEach(c=>jobs.push(c));
     let done=0;
@@ -395,7 +437,7 @@ async function review(tr,brief,hasScript){
   const withImg=jobs.filter(j=>j[1].img&&j[1].img.path);
   if(withImg.length){
     const content=[{type:'text',text:'You are a commercial director reviewing the reference stills of a treatment before it goes to the client. For each numbered still, check: (a) it is a real photographic film frame, not a poster, key art, illustration, collage or image with text/logos; (b) if a person is described, the main person matches gender and roughly age; (c) it fits the frame description well enough that a client would understand the shot. Be strict but fair. Reply with JSON only: {"bad":[{"key":"frames.3","reason":"short reason"}]} — an empty list if all are fine.'}];
-    withImg.forEach(([k,j,d,w])=>{content.push({type:'text',text:k+' — needs: '+d+(w?' | person: '+w:'')+' | current still from '+j.img.film});content.push({type:'image',source:{type:'url',url:IMG+'w300'+j.img.path}})});
+    withImg.forEach(([k,j,d,w])=>{content.push({type:'text',text:k+' — needs: '+d+(w?' | person: '+w:'')+' | current still from '+j.img.film});content.push({type:'image',source:{type:'url',url:thumb(j.img)}})});
     let bad=[];try{bad=parseJSON(await claude({model:'claude-sonnet-5-5',max_tokens:2000,messages:[{role:'user',content}]})).bad||[]}catch(e){}
     const used=new Set(jobs.map(j=>j[1].img&&j[1].img.path).filter(Boolean));
     let n=0;for(const b of bad){const job=jobs.find(j=>j[0]===b.key);if(!job)continue;const [k,j,d,w]=job;
@@ -438,7 +480,7 @@ $('#bDedupe').onclick=()=>{dedupe();saveT();showDeck()};
 $('#bHome').onclick=()=>{$('#vDeck').classList.add('hide');$('#vBrief').classList.remove('hide');$('#bHome').classList.add('hide');listSaved()};
 
 /* ---------- deck render ---------- */
-const src=(im,size)=>!im?'':(im.data||IMG+(size||'w1280')+im.path);
+const src=(im,size)=>!im?'':(im.data||(im.fg?im.path:IMG+(size||'w1280')+im.path));
 const bgEl=(im,cls,key)=>im?`<img class="bg ${cls||''}" src="${esc(src(im))}" alt="">${im.film?`<span class="credit">${esc(im.film)}</span>`:''}`:'';
 const needEl=j=>`<div class="need"><b>${esc(t('needStill'))}</b><span>${esc(j.need||j.shot||'')}</span></div>`;
 const pickBtn=key=>`<button class="pick" data-k="${key}">↻ ${t('change')}</button>`;
@@ -477,7 +519,7 @@ $('#bPptx').onclick=()=>exportPptx().catch(e=>{$('#dStat').textContent='PPTX: '+
 /* ---------- Keynote / PowerPoint export (editable) ---------- */
 async function img64(im,w){
   if(!im)return null;if(im.data)return im.data;
-  const u='https://wsrv.nl/?url='+encodeURIComponent(IMG+'w1280'+im.path)+'&w='+(w||1600)+'&output=jpg&q=85';
+  const u=im.fg?im.path:'https://wsrv.nl/?url='+encodeURIComponent(IMG+'w1280'+im.path)+'&w='+(w||1600)+'&output=jpg&q=85';
   const r=await fetch(u);if(!r.ok)throw new Error('image '+r.status);const b=await r.blob();
   return await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)});
 }
@@ -558,7 +600,7 @@ function shrink(file,max,type){return new Promise(res=>{const im=new Image();im.
 let pk=null;
 function target(k){if(/^(frames|locations|casting)\.\d+$/.test(k)||k==='packshot')return getP(T,k);return null}
 function setImg(im){const tg=target(pk);if(tg)tg.img=im;else T[pk]=im;$('#dPick').close();showDeck();saveT()}
-function grid(list){$('#pGrid').innerHTML=list.length?list.map((x,i)=>`<button data-i="${i}"><img src="${esc(IMG+'w300'+x.path)}" alt="" loading="lazy"><span>${x.score!==undefined?'<b style="color:'+(x.score>=PASS?'#ffc21a':'#888')+'">'+esc(x.score)+'/10</b> · ':''}${esc(x.film)}</span></button>`).join(''):'<p class="note">'+t('noImgs')+'</p>';$('#pGrid')._l=list}
+function grid(list){$('#pGrid').innerHTML=list.length?list.map((x,i)=>`<button data-i="${i}"><img src="${esc(thumb(x))}" alt="" loading="lazy"><span>${x.score!==undefined?'<b style="color:'+(x.score>=PASS?'#ffc21a':'#888')+'">'+esc(x.score)+'/10</b> · ':''}${esc(x.film)}</span></button>`).join(''):'<p class="note">'+t('noImgs')+'</p>';$('#pGrid')._l=list}
 $('#deck').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;pk=b.dataset.k;const tg=target(pk);
   const pool=tg?(tg.cands||[]):(T.frames||[]).flatMap(f=>f.cands||[]).slice(0,60);
   $('#pInfo').textContent=tg?(tg.shot||tg.desc||tg.name||'')+(tg.films?' — '+tg.films.map(f=>f.title).join(' / '):''):t('pickAny');
@@ -567,7 +609,7 @@ $('#deck').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)
   $('#pLinks').innerHTML=q?[['Google Images','https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q+' film still')],['FilmGrab'+(ft?' — '+ft:''),'https://film-grab.com/?s='+encodeURIComponent(ft||q)],['ShotDeck','https://shotdeck.com/']].map(([n,u])=>`<a class="note" style="border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--ink);text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join('')+`<span class="note" style="align-self:center">${esc(t('dlHint'))}</span>`:'';
   $('#dPick').showModal()});
 $('#pGrid').onclick=e=>{const b=e.target.closest('button');if(b)setImg($('#pGrid')._l[b.dataset.i])};
-$('#pGo').onclick=async()=>{const q=$('#pQ').value.trim();if(!q)return;const m=q.match(/^(.*?)(?:\s+(\d{4}))?$/);$('#pGrid').innerHTML='<p class="note">'+t('searching')+'</p>';try{grid(await stills(m[1],+m[2]||0))}catch(err){$('#pGrid').innerHTML='<p class="note">'+esc(err.message)+'</p>'}};
+$('#pGo').onclick=async()=>{const q=$('#pQ').value.trim();if(!q)return;const m=q.match(/^(.*?)(?:\s+(\d{4}))?$/);$('#pGrid').innerHTML='<p class="note">'+t('searching')+'</p>';try{grid(await filmStills({title:m[1],year:+m[2]||0}))}catch(err){$('#pGrid').innerHTML='<p class="note">'+esc(err.message)+'</p>'}};
 $('#pQ').onkeydown=e=>{if(e.key==='Enter')$('#pGo').click()};
 $('#pUp').onclick=()=>$('#pFile').click();
 $('#pFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;setImg({data:await shrink(f,1600),film:''});e.target.value=''};
