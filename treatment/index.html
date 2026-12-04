@@ -40,7 +40,7 @@ header .sp{flex:1}
 .grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--p);border:1px solid var(--line);border-radius:16px;padding:22px}
-.card h2{font:400 28px/1.1 Anton,sans-serif;margin:0 0 4px;direction:ltr;text-align:right}
+.card h2{font:400 28px/1.1 Anton,sans-serif;margin:0 0 4px;direction:ltr;text-align:start}
 .mic{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
 .mic button.rec{background:#c8102e;color:#fff}
 .mic small{color:var(--mut)}
@@ -57,34 +57,37 @@ header .sp{flex:1}
 <header>
   <h1>TREATMENT <b>STUDIO</b></h1>
   <span class="sp"></span>
-  <button id="bHome" class="hide">بريف جديد</button>
-  <button id="bSet">الإعدادات</button>
+  <button id="bHome" class="hide" data-t="home">بريف جديد</button>
+  <button id="bLang" aria-label="Language">EN</button>
+  <button id="bSet" data-t="settings">الإعدادات</button>
 </header>
 
 <main class="wrap" id="vBrief">
   <div class="grid">
     <section class="card">
       <h2>NEW BRIEF</h2>
-      <p class="note">اكتب البريف أو سجّله بصوتك. لو فيه سكريبت أو كوبي جاهز حطه في الخانة التانية وهيتساب زي ما هو.</p>
-      <label for="fBrand">البراند / العميل</label>
-      <input id="fBrand" placeholder="مثلاً: Vimto">
-      <label for="fBrief">البريف</label>
-      <textarea id="fBrief" placeholder="الفكرة، الرسالة، الجمهور، المدة، التون، أي حاجة في دماغك..."></textarea>
+      <p class="note" data-t="intro">اكتب البريف أو سجّله بصوتك. لو فيه سكريبت أو كوبي جاهز حطه في الخانة التانية وهيتساب زي ما هو.</p>
+      <label for="fBrand" data-t="brand">البراند / العميل</label>
+      <input id="fBrand" data-ph="brandPh" placeholder="مثلاً: Vimto">
+      <label for="fBrief" data-t="brief">البريف</label>
+      <textarea id="fBrief" data-ph="briefPh" placeholder="الفكرة، الرسالة، الجمهور، المدة، التون، أي حاجة في دماغك..."></textarea>
       <div class="mic">
-        <button id="bMic" type="button">● سجّل بصوتك</button>
-        <small id="micS">بيكتب كلامك بالمصري وإنت بتتكلم</small>
+        <button id="bMic" type="button" data-t="micStart">● سجّل بصوتك</button>
+        <small id="micS" data-t="micIdle">بيكتب كلامك بالمصري وإنت بتتكلم</small>
       </div>
-      <label for="fScript">السكريبت / الكوبي (اختياري)</label>
-      <textarea id="fScript" style="min-height:140px" placeholder="لو الحوار جاهز من الوكالة الصقه هنا"></textarea>
-      <label for="fLen">المدة</label>
-      <select id="fLen"><option>30 ثانية</option><option selected>45–60 ثانية</option><option>90 ثانية</option><option>15 ثانية</option></select>
-      <div class="row"><button class="pri" id="bGo">اعمل التريتمنت</button></div>
+      <label for="fScript" data-t="script">السكريبت / الكوبي (اختياري)</label>
+      <textarea id="fScript" style="min-height:140px" data-ph="scriptPh" placeholder="لو الحوار جاهز من الوكالة الصقه هنا"></textarea>
+      <label for="fLen" data-t="len">المدة</label>
+      <select id="fLen"><option value="30s" data-t="l30">30 ثانية</option><option value="45-60s" selected data-t="l60">45–60 ثانية</option><option value="90s" data-t="l90">90 ثانية</option><option value="15s" data-t="l15">15 ثانية</option></select>
+      <label for="fDia" data-t="dia">لغة الحوار</label>
+      <select id="fDia"><option value="Egyptian colloquial Arabic" data-t="dEg">عربي — عامية مصرية</option><option value="Gulf (Emirati/Saudi) colloquial Arabic" data-t="dGulf">عربي — خليجي</option><option value="Modern Standard Arabic" data-t="dMsa">عربي — فصحى</option><option value="English" data-t="dEn">English</option></select>
+      <div class="row"><button class="pri" id="bGo" data-t="go">اعمل التريتمنت</button></div>
       <div id="prog" class="hide"><div id="progT"></div><div class="bar"><i id="progB"></i></div><small class="note" id="progS"></small></div>
       <div id="err"></div>
     </section>
     <aside class="card">
       <h2>SAVED</h2>
-      <div class="list" id="saved"><p class="note">لسه مفيش تريتمنتات محفوظة.</p></div>
+      <div class="list" id="saved"><p class="note" data-t="none">لسه مفيش تريتمنتات محفوظة.</p></div>
     </aside>
   </div>
 </main>
@@ -113,17 +116,17 @@ header .sp{flex:1}
 .cover .logo,.pack .logo{position:absolute;max-width:22cqw;max-height:14cqw;object-fit:contain}
 .cover .logo{left:6cqw;bottom:13cqw}
 .tag{display:grid;place-content:center;text-align:center;gap:1.4cqw;background:#000}
-.tag .ar{font:900 7.5cqw/1.15 Cairo;direction:rtl;color:var(--y)}
+.tag .ar{font:900 7.5cqw/1.15 Cairo;unicode-bidi:plaintext;color:var(--y)}
 .tag .en{font:400 2.6cqw/1 Anton;letter-spacing:.2cqw;text-transform:uppercase}
 .frame .bar{position:absolute;left:0;right:0;bottom:0;height:11.5%;background:#000;display:flex;align-items:center;justify-content:center;padding:0 4cqw}
-.frame .line{font:700 1.9cqw/1.35 Cairo;direction:rtl;text-align:center}
+.frame .line{font:700 1.9cqw/1.35 Cairo;unicode-bidi:plaintext;text-align:center}
 .frame .sp{color:var(--y)}
 .frame .dir{color:var(--y)}
 .frame .cam{position:absolute;right:5cqw;bottom:16%;font:400 2.3cqw/1 Anton;letter-spacing:.05cqw;text-shadow:0 .2cqw 1cqw #000c;display:flex;gap:.8cqw;align-items:center}
 .ref .click{position:absolute;left:6cqw;top:52%;font:800 1.8cqw Inter;color:#4ea3ff;text-decoration:underline}
 .pack .logo{right:6cqw;bottom:8cqw}
 .pack .pt{position:absolute;right:6cqw;bottom:8cqw;text-align:right}
-.pack .pt .ar{font:900 5cqw/1.1 Cairo;direction:rtl;color:#fff;text-shadow:0 .3cqw 1.5cqw #000}
+.pack .pt .ar{font:900 5cqw/1.1 Cairo;unicode-bidi:plaintext;color:#fff;text-shadow:0 .3cqw 1.5cqw #000}
 .pack .pt .en{font:400 1.8cqw/1 Anton;letter-spacing:.15cqw;text-transform:uppercase}
 .coll{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr 1fr;gap:.5cqw;padding:0;background:#000}
 .coll h3{grid-column:1/-1;margin:0;padding:1.6cqw 0 .6cqw;text-align:center;font:400 3.2cqw/1 Anton;text-transform:uppercase}
@@ -143,10 +146,10 @@ header .sp{flex:1}
 
 <section id="vDeck" class="hide">
   <div class="tools">
-    <button class="pri" id="bPdf">نزّل PDF</button>
-    <button id="bSave">احفظ</button>
-    <label><input type="checkbox" id="cCred" checked> أسماء الأفلام على الصور</label>
-    <button id="bLogo">لوجو البراند</button>
+    <button class="pri" id="bPdf" data-t="pdf">نزّل PDF</button>
+    <button id="bSave" data-t="save">احفظ</button>
+    <label><input type="checkbox" id="cCred" checked> <span data-t="cred">أسماء الأفلام على الصور</span></label>
+    <button id="bLogo" data-t="logo">لوجو البراند</button>
     <input type="file" id="fLogo" accept="image/*" class="hide">
     <span class="note" id="dStat"></span>
   </div>
@@ -156,7 +159,7 @@ header .sp{flex:1}
 <style>
 dialog{background:var(--p);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(960px,94vw);max-height:90vh}
 dialog::backdrop{background:#000c}
-dialog h3{font:400 24px Anton;margin:0 0 6px;direction:ltr;text-align:right}
+dialog h3{font:400 24px Anton;margin:0 0 6px;direction:ltr;text-align:start}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:14px;max-height:56vh;overflow:auto}
 .pgrid button{padding:0;aspect-ratio:16/9;overflow:hidden;border:2px solid transparent;border-radius:8px;position:relative;background:#111}
 .pgrid button img{width:100%;height:100%;object-fit:cover;display:block}
@@ -168,20 +171,20 @@ dialog h3{font:400 24px Anton;margin:0 0 6px;direction:ltr;text-align:right}
 
 <dialog id="dSet">
   <h3>SETTINGS</h3>
-  <p class="note">المفاتيح بتتحفظ على الجهاز ده بس، مش بتترفع على الموقع ولا حد غيرك يشوفها.</p>
+  <p class="note" data-t="keysNote">المفاتيح بتتحفظ على الجهاز ده بس، مش بتترفع على الموقع ولا حد غيرك يشوفها.</p>
   <label for="sKey">Claude API key</label><input id="sKey" type="password" placeholder="sk-ant-..." autocomplete="off" dir="ltr">
-  <label for="sTmdb">TMDB API key (v3 key أو Read Access Token)</label><input id="sTmdb" type="password" autocomplete="off" dir="ltr">
-  <label for="sModel">موديل الكتابة</label>
-  <select id="sModel" dir="ltr"><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (سريع وكويس)</option><option value="claude-opus-5-5">Claude Opus 5.5 (أقوى، أغلى)</option></select>
-  <label for="sDir">اسم المخرج على التريتمنت</label><input id="sDir" dir="ltr" placeholder="ALAADIN">
-  <label><input type="checkbox" id="sAuto" style="width:auto"> Claude يختار أنسب صورة لكل فريم بنفسه (بيشوف الصور)</label>
-  <div class="row"><button class="pri" id="bSetOk">حفظ</button><button id="bSetX">إلغاء</button></div>
+  <label for="sTmdb">TMDB API key <span data-t="tmdbHint">(v3 key أو Read Access Token)</span></label><input id="sTmdb" type="password" autocomplete="off" dir="ltr">
+  <label for="sModel" data-t="model">موديل الكتابة</label>
+  <select id="sModel" dir="ltr"><option value="claude-opus-5-5">Claude Opus 5.5</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5</option></select>
+  <label for="sDir" data-t="dir">اسم المخرج على التريتمنت</label><input id="sDir" dir="ltr" placeholder="ALAADIN">
+  <label><input type="checkbox" id="sAuto" style="width:auto"> <span data-t="auto">Claude يختار أنسب صورة لكل فريم بنفسه (بيشوف الصور)</span></label>
+  <div class="row"><button class="pri" id="bSetOk" data-t="ok">حفظ</button><button id="bSetX" data-t="cancel">إلغاء</button></div>
 </dialog>
 
 <dialog id="dPick">
   <h3>CHOOSE A STILL</h3>
   <p class="note" id="pInfo"></p>
-  <div class="srow"><input id="pQ" placeholder="اسم فيلم بالإنجليزي، مثلاً Drive 2011" dir="ltr"><button id="pGo">دوّر</button><button id="pUp">ارفع صورة</button><input type="file" id="pFile" accept="image/*" class="hide"><button id="pX">قفل</button></div>
+  <div class="srow"><input id="pQ" data-ph="pqPh" placeholder="اسم فيلم بالإنجليزي، مثلاً Drive 2011" dir="ltr"><button id="pGo" data-t="search">دوّر</button><button id="pUp" data-t="upload">ارفع صورة</button><input type="file" id="pFile" accept="image/*" class="hide"><button id="pX" data-t="close">قفل</button></div>
   <div class="pgrid" id="pGrid"></div>
 </dialog>
 
@@ -202,7 +205,18 @@ dialog h3{font:400 24px Anton;margin:0 0 6px;direction:ltr;text-align:right}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-let cfg=LS.get('tr.cfg',{key:'',tmdb:'',model:'claude-sonnet-5-5',dir:'ALAADIN',auto:true});
+let cfg=LS.get('tr.cfg',{key:'',tmdb:'',model:'claude-opus-5-5',dir:'ALAADIN',auto:true});
+if(!cfg.v2){cfg.model='claude-opus-5-5';cfg.v2=1;LS.set('tr.cfg',cfg)}
+let lang=LS.get('tr.lang','ar');
+const D={
+ar:{home:'بريف جديد',settings:'الإعدادات',intro:'اكتب البريف أو سجّله بصوتك. لو فيه سكريبت أو كوبي جاهز حطه في الخانة التانية وهيتساب زي ما هو.',brand:'البراند / العميل',brandPh:'مثلاً: Vimto',brief:'البريف',briefPh:'الفكرة، الرسالة، الجمهور، التون، أي حاجة في دماغك...',micStart:'● سجّل بصوتك',micStop:'■ وقّف التسجيل',micIdle:'بيكتب كلامك وإنت بتتكلم',micOn:'بسمعك...',micDone:'اتسجل. تقدر تكمل تسجيل أو تعدّل بإيدك',micErr:'التسجيل وقف: ',micNo:'التسجيل محتاج Chrome أو Safari',script:'السكريبت / الكوبي (اختياري)',scriptPh:'لو الحوار جاهز من الوكالة الصقه هنا',len:'المدة',l30:'30 ثانية',l60:'45–60 ثانية',l90:'90 ثانية',l15:'15 ثانية',dia:'لغة الحوار',dEg:'عربي — عامية مصرية',dGulf:'عربي — خليجي',dMsa:'عربي — فصحى',dEn:'English',go:'اعمل التريتمنت',none:'لسه مفيش تريتمنتات محفوظة.',pdf:'نزّل PDF',save:'احفظ',cred:'أسماء الأفلام على الصور',logo:'لوجو البراند',keysNote:'المفاتيح بتتحفظ على الجهاز ده بس، مش بتترفع على الموقع ولا حد غيرك يشوفها.',tmdbHint:'(v3 key أو Read Access Token)',model:'موديل الكتابة',dir:'اسم المخرج على التريتمنت',auto:'Claude يختار أنسب صورة لكل فريم بنفسه (بيشوف الصور)',ok:'حفظ',cancel:'إلغاء',pqPh:'اسم فيلم بالإنجليزي، مثلاً Drive 2011',search:'دوّر',upload:'ارفع صورة',close:'قفل',needKey:'حط Claude API key من الإعدادات',needTmdb:'حط TMDB key من الإعدادات',needBrief:'اكتب البريف الأول',writing:'Claude بيكتب التريتمنت...',chars:' حرف',imgs:'بجيب صور من أفلام حقيقية...',imgsAuto:'بجيب صور من أفلام حقيقية وClaude بيختار الأنسب...',full:'المساحة اتملت — امسح تريتمنتات قديمة أو قلل الصور المرفوعة',saved:'اتحفظ',change:'غيّر الصورة',pickAny:'اختار أي صورة من صور التريتمنت أو دوّر على فيلم',searching:'بدوّر...',noImgs:'مفيش صور. جرّب اسم فيلم تاني.',frames:'فريم'},
+en:{home:'New brief',settings:'Settings',intro:'Type the brief or record it with your voice. If there is a ready script or copy, paste it in the second box and it will be kept as is.',brand:'Brand / client',brandPh:'e.g. Vimto',brief:'Brief',briefPh:'The idea, message, audience, tone, anything on your mind...',micStart:'● Record your voice',micStop:'■ Stop recording',micIdle:'Writes your words as you speak',micOn:'Listening...',micDone:'Recorded. Keep recording or edit by hand',micErr:'Recording stopped: ',micNo:'Recording needs Chrome or Safari',script:'Script / copy (optional)',scriptPh:'Paste the agency dialogue here if you have it',len:'Length',l30:'30 seconds',l60:'45–60 seconds',l90:'90 seconds',l15:'15 seconds',dia:'Dialogue language',dEg:'Arabic — Egyptian',dGulf:'Arabic — Gulf',dMsa:'Arabic — Standard',dEn:'English',go:'Make the treatment',none:'No saved treatments yet.',pdf:'Download PDF',save:'Save',cred:'Film names on stills',logo:'Brand logo',keysNote:'Keys are saved on this device only. They are never uploaded to the site and nobody else sees them.',tmdbHint:'(v3 key or Read Access Token)',model:'Writing model',dir:'Director name on the treatment',auto:'Let Claude pick the best still for each frame (it looks at the images)',ok:'Save',cancel:'Cancel',pqPh:'Film title in English, e.g. Drive 2011',search:'Search',upload:'Upload image',close:'Close',needKey:'Add your Claude API key in Settings',needTmdb:'Add your TMDB key in Settings',needBrief:'Write the brief first',writing:'Claude is writing the treatment...',chars:' characters',imgs:'Fetching real film stills...',imgsAuto:'Fetching real film stills and letting Claude pick...',full:'Storage is full — delete old treatments or use fewer uploaded images',saved:'Saved',change:'Change still',pickAny:'Pick any still from this treatment or search a film',searching:'Searching...',noImgs:'No stills found. Try another film title.',frames:'frames'}};
+const t=k=>(D[lang]&&D[lang][k])||D.ar[k]||k;
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='en'?'ltr':'rtl';
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
+  $('#bLang').textContent=lang==='en'?'عربي':'EN';if(recOn===false&&$('#bMic'))$('#bMic').textContent=t('micStart');}
+
 let T=null; // current treatment
 const IMG='https://image.tmdb.org/t/p/';
 
@@ -213,20 +227,20 @@ $('#bSetOk').onclick=()=>{cfg={key:$('#sKey').value.trim(),tmdb:$('#sTmdb').valu
 
 /* ---------- dictation ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,recOn=false;
-if(!SR){$('#bMic').disabled=true;$('#micS').textContent='التسجيل محتاج Chrome أو Safari'}
+if(!SR){$('#bMic').disabled=true;$('#micS').textContent=t('micNo')}
 $('#bMic').onclick=()=>{
   if(recOn){rec.stop();return}
-  rec=new SR();rec.lang='ar-EG';rec.continuous=true;rec.interimResults=true;
+  rec=new SR();rec.lang=lang==='en'?'en-US':'ar-EG';rec.continuous=true;rec.interimResults=true;
   const ta=$('#fBrief');const base=ta.value?ta.value.trimEnd()+' ':'';let fin='';
   rec.onresult=e=>{let tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else tmp+=r[0].transcript}ta.value=base+fin+tmp};
-  rec.onend=()=>{recOn=false;$('#bMic').classList.remove('rec');$('#bMic').textContent='● سجّل بصوتك';$('#micS').textContent='اتسجل. تقدر تكمل تسجيل أو تعدّل بإيدك'};
-  rec.onerror=e=>{$('#micS').textContent='التسجيل وقف: '+e.error};
-  rec.start();recOn=true;$('#bMic').classList.add('rec');$('#bMic').textContent='■ وقّف التسجيل';$('#micS').textContent='بسمعك...';
+  rec.onend=()=>{recOn=false;$('#bMic').classList.remove('rec');$('#bMic').textContent=t('micStart');$('#micS').textContent=t('micDone')};
+  rec.onerror=e=>{$('#micS').textContent=t('micErr')+e.error};
+  rec.start();recOn=true;$('#bMic').classList.add('rec');$('#bMic').textContent=t('micStop');$('#micS').textContent=t('micOn');
 };
 
 /* ---------- Claude ---------- */
 async function claude(body,onText){
-  if(!cfg.key)throw new Error('حط Claude API key من الإعدادات');
+  if(!cfg.key)throw new Error(t('needKey'));
   const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':cfg.key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({...body,stream:!!onText})});
   if(!r.ok){let m=r.status+'';try{m=(await r.json()).error.message}catch(e){}throw new Error('Claude: '+m)}
   if(!onText){const j=await r.json();return j.content.filter(c=>c.type==='text').map(c=>c.text).join('')}
@@ -241,7 +255,7 @@ const parseJSON=t=>{const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.pars
 const SYS=`You are ALAADIN, an Egyptian commercial director who writes award-level director's treatments for Arabic TV commercials. You write a treatment in this exact house style:
 - Strategy slides in short, confident English, first person ("I believe…", "We loved X and decided to take it to the next level."). 3-5 lines max. Always connect ONE formal filmmaking device (camera, edit rhythm, sound, art direction) directly to the brand promise, and end with a bold punchline sentence that states that link.
 - Comedy built on contrast and escalation: calm → absurd escalating cutaways → silence → product → a short button line.
-- Script/dialogue in natural Egyptian colloquial Arabic (unless the brief clearly needs Gulf or another dialect). Speakers labeled like ش:١ / ش:٢ or by role (الراديو / Voice-over / الأب). Stage directions in Arabic between parentheses.
+- Script/dialogue in the DIALOGUE LANGUAGE the user specifies, written naturally as people really speak it. For Arabic: speakers labeled like ش:١ / ش:٢ or by role (الراديو / Voice-over / الأب), stage directions in Arabic between parentheses. For English: speakers labeled like GUY 1 / GUY 2 / VO, stage directions in English between parentheses. tagline_ar holds the main tagline in the dialogue language; tagline_en is its English line.
 - The VISUAL SCRIPT is frame by frame: one frame per line of dialogue or per action beat (typically 20-40 frames for 45-60s). Camera directions in English (e.g. "Whip pan (transition)", "Crash zoom in", "Crash zoom out + tilt down", "Slow track in", "Static wide").
 - If the user supplies a script or copy, keep its dialogue word for word and only split it into frames and add directions.
 IMAGES: every frame will be illustrated with a REAL still from a real, well-known film or TV series fetched from TMDB. Never assume AI images. For each frame give 2 real film/series references whose existing stills would match the frame's look (location, lighting, lens, mood, characters' age/look). Keep the same character/setup mapped to the SAME film across frames for continuity (e.g. all close-ups of ش:١ from one film). Prefer visually distinctive, famous titles with many stills on TMDB. Use the exact English title and release year.
@@ -252,7 +266,7 @@ Max 4 locations, max 4 casting roles.`;
 /* ---------- TMDB ---------- */
 const tmdbCache=new Map();
 async function tmdb(path){
-  if(!cfg.tmdb)throw new Error('حط TMDB key من الإعدادات');
+  if(!cfg.tmdb)throw new Error(t('needTmdb'));
   const bearer=cfg.tmdb.length>60;const u='https://api.themoviedb.org/3'+path+(bearer?'':(path.includes('?')?'&':'?')+'api_key='+encodeURIComponent(cfg.tmdb));
   if(tmdbCache.has(u))return tmdbCache.get(u);
   const p=fetch(u,{headers:bearer?{Authorization:'Bearer '+cfg.tmdb}:{}}).then(r=>{if(!r.ok)throw new Error('TMDB '+r.status);return r.json()});
@@ -287,27 +301,27 @@ function prog(t,p,s){$('#prog').classList.remove('hide');$('#progT').textContent
 $('#bGo').onclick=async()=>{
   $('#err').textContent='';
   if(!cfg.key||!cfg.tmdb){openSet();return}
-  const brief=$('#fBrief').value.trim();if(!brief){$('#err').textContent='اكتب البريف الأول';return}
+  const brief=$('#fBrief').value.trim();if(!brief){$('#err').textContent=t('needBrief');return}
   $('#bGo').disabled=true;
   try{
-    prog('Claude بيكتب التريتمنت...',.05);
-    const user='BRAND: '+$('#fBrand').value+'\nLENGTH: '+$('#fLen').value+'\nBRIEF:\n'+brief+($('#fScript').value.trim()?'\n\nSCRIPT/COPY (keep dialogue verbatim):\n'+$('#fScript').value.trim():'');
-    const txt=await claude({model:cfg.model,max_tokens:16000,system:SYS,messages:[{role:'user',content:user}]},o=>prog('Claude بيكتب التريتمنت...',Math.min(.45,.05+o.length/30000),o.length+' حرف'));
-    const t=parseJSON(txt);t.id=Date.now();t.created=new Date().toLocaleDateString('ar-EG');t.director=cfg.dir;
-    const jobs=[];(t.frames||[]).forEach(f=>jobs.push(f));if(t.packshot)jobs.push(t.packshot);(t.locations||[]).forEach(l=>jobs.push(l));(t.casting||[]).forEach(c=>jobs.push(c));
+    prog(t('writing'),.05);
+    const user='BRAND: '+$('#fBrand').value+'\nLENGTH: '+$('#fLen').value+'\nDIALOGUE LANGUAGE: '+$('#fDia').value+'\nBRIEF:\n'+brief+($('#fScript').value.trim()?'\n\nSCRIPT/COPY (keep dialogue verbatim):\n'+$('#fScript').value.trim():'');
+    const txt=await claude({model:cfg.model,max_tokens:16000,system:SYS,messages:[{role:'user',content:user}]},o=>prog(t('writing'),Math.min(.45,.05+o.length/30000),o.length+t('chars')));
+    const tr=parseJSON(txt);tr.id=Date.now();tr.created=new Date().toLocaleDateString(lang==='en'?'en-GB':'ar-EG');tr.director=cfg.dir;
+    const jobs=[];(tr.frames||[]).forEach(f=>jobs.push(f));if(tr.packshot)jobs.push(tr.packshot);(tr.locations||[]).forEach(l=>jobs.push(l));(tr.casting||[]).forEach(c=>jobs.push(c));
     let done=0;
-    await pool(jobs,4,async j=>{j.cands=await candidates(j.films);const k=await autoPick(j.shot||j.desc||j.line_ar||j.name||'',j.cands);j.img=j.cands[k]||null;done++;prog('بجيب صور من أفلام حقيقية'+(cfg.auto?' وClaude بيختار الأنسب':'')+'...',.45+.55*done/jobs.length,done+' / '+jobs.length)});
-    if(t.closing_film){const c=await candidates([t.closing_film]);t.closing=c[0]||null}
-    T=t;saveT();showDeck();$('#prog').classList.add('hide');
+    await pool(jobs,4,async j=>{j.cands=await candidates(j.films);const k=await autoPick(j.shot||j.desc||j.line_ar||j.name||'',j.cands);j.img=j.cands[k]||null;done++;prog(t(cfg.auto?'imgsAuto':'imgs'),.45+.55*done/jobs.length,done+' / '+jobs.length)});
+    if(tr.closing_film){const c=await candidates([tr.closing_film]);tr.closing=c[0]||null}
+    T=tr;saveT();showDeck();$('#prog').classList.add('hide');
   }catch(e){$('#err').textContent=e.message}
   $('#bGo').disabled=false;
 };
 
 /* ---------- saved ---------- */
 function saveT(){if(!T)return;const all=LS.get('tr.all',[]).filter(x=>x.id!==T.id);all.unshift(T);
-  if(!LS.set('tr.all',all.slice(0,30))){$('#dStat').textContent='المساحة اتملت — امسح تريتمنتات قديمة أو قلل الصور المرفوعة'}else $('#dStat').textContent='اتحفظ'}
+  if(!LS.set('tr.all',all.slice(0,30))){$('#dStat').textContent=t('full')}else $('#dStat').textContent=t('saved')}
 function listSaved(){const all=LS.get('tr.all',[]);if(!all.length)return;
-  $('#saved').innerHTML=all.map(x=>`<a href="#" data-id="${x.id}">${esc(x.brand||x.title)} <span>${esc(x.created)} · ${(x.frames||[]).length} frames</span></a>`).join('');}
+  $('#saved').innerHTML=all.map(x=>`<a href="#" data-id="${x.id}">${esc(x.brand||x.title)} <span>${esc(x.created)} · ${(x.frames||[]).length} ${t('frames')}</span></a>`).join('');}
 $('#saved').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();T=LS.get('tr.all',[]).find(x=>x.id==a.dataset.id);if(T)showDeck()};
 $('#bSave').onclick=saveT;
 $('#bHome').onclick=()=>{$('#vDeck').classList.add('hide');$('#vBrief').classList.remove('hide');$('#bHome').classList.add('hide');listSaved()};
@@ -315,7 +329,7 @@ $('#bHome').onclick=()=>{$('#vDeck').classList.add('hide');$('#vBrief').classLis
 /* ---------- deck render ---------- */
 const src=(im,size)=>!im?'':(im.data||IMG+(size||'w1280')+im.path);
 const bgEl=(im,cls,key)=>im?`<img class="bg ${cls||''}" src="${esc(src(im))}" alt="">${im.film?`<span class="credit">${esc(im.film)}</span>`:''}`:'';
-const pickBtn=key=>`<button class="pick" data-k="${key}">↻ غيّر الصورة</button>`;
+const pickBtn=key=>`<button class="pick" data-k="${key}">↻ ${t('change')}</button>`;
 const ed=(path,txt,cls,tag)=>`<${tag||'div'} class="${cls||''}" contenteditable="true" data-p="${path}">${esc(txt)}</${tag||'div'}>`;
 const arrows={left:'←',right:'→',up:'↑',down:'↓'};
 function firstImg(){return (T.frames||[]).map(f=>f.img).find(Boolean)}
@@ -331,13 +345,13 @@ function showDeck(){
   (T.references||[]).forEach((r,i)=>S.push(`<div class="slide ref">${bgEl(T['ref'+i+'Img']||fr[2+i*5]?.img||f0,'dim')}${pickBtn('ref'+i+'Img')}${ed('references.'+i+'.label',r.label,'t-big','h2').replace('t-big"','t-big" style="top:20cqw;font-size:4.2cqw"')}<a class="click" href="https://www.youtube.com/results?search_query=${encodeURIComponent(r.query||'')}" target="_blank" rel="noopener">CLICK HERE</a></div>`));
   S.push(`<div class="slide">${bgEl(T.vsImg||fr[0]?.img,'dim')}${pickBtn('vsImg')}<h2 class="t-big" style="top:22cqw;left:auto;right:8cqw">VISUAL SCRIPT</h2></div>`);
   fr.forEach((f,i)=>{const ar=arrows[f.arrow]||'';
-    S.push(`<div class="slide frame">${bgEl(f.img)}${pickBtn('frames.'+i)}${f.camera?`<div class="cam">${ar&&(f.arrow==='up'||f.arrow==='down')?esc(ar):''}<span contenteditable="true" data-p="frames.${i}.camera">${esc(f.camera)}</span>${ar&&(f.arrow==='left'||f.arrow==='right')?' '+esc(ar):''}</div>`:''}<div class="bar"><div class="line">${f.speaker?`<span class="sp" contenteditable="true" data-p="frames.${i}.speaker">${esc(f.speaker)}</span><span class="sp">: </span>`:''}<span contenteditable="true" data-p="frames.${i}.line">${esc(f.line)}</span>${f.direction?` <span class="dir" contenteditable="true" data-p="frames.${i}.direction">${esc(f.direction)}</span>`:''}</div></div></div>`)});
+    S.push(`<div class="slide frame">${bgEl(f.img)}${pickBtn('frames.'+i)}${f.camera?`<div class="cam">${ar&&(f.arrow==='up'||f.arrow==='down')?esc(ar):''}<span contenteditable="true" data-p="frames.${i}.camera">${esc(f.camera)}</span>${ar&&(f.arrow==='left'||f.arrow==='right')?' '+esc(ar):''}</div>`:''}<div class="bar"><div class="line" dir="auto">${f.speaker?`<span class="sp" contenteditable="true" data-p="frames.${i}.speaker">${esc(f.speaker)}</span><span class="sp">: </span>`:''}<span contenteditable="true" data-p="frames.${i}.line">${esc(f.line)}</span>${f.direction?` <span class="dir" contenteditable="true" data-p="frames.${i}.direction">${esc(f.direction)}</span>`:''}</div></div></div>`)});
   if(T.packshot)S.push(`<div class="slide pack">${bgEl(T.packshot.img)}${pickBtn('packshot')}${T.logo?logo:''}<div class="pt" style="${T.logo?'bottom:23cqw':''}">${ed('packshot.line_ar',T.packshot.line_ar||T.tagline_ar,'ar')}${ed('tagline_en',T.tagline_en,'en')}</div></div>`);
   const L=T.locations||[];if(L.length)S.push(`<div class="slide coll" style="grid-template-rows:auto ${L.length>2?'1fr 1fr':'1fr'}"><h3>LOCATIONS</h3>${L.map((l,i)=>`<div class="cell" style="${L.length===3&&i===2?'grid-column:1/-1':''}">${l.img?`<img src="${esc(src(l.img,'w780'))}" alt=""><span class="credit">${esc(l.img.film||'')}</span>`:''}${pickBtn('locations.'+i)}<span class="lab" contenteditable="true" data-p="locations.${i}.name">${esc(l.name)}</span></div>`).join('')}</div>`);
   const C=T.casting||[];if(C.length)S.push(`<div class="slide cast"><h3>CASTING</h3><div class="ppl">${C.map((c,i)=>`<div class="cell">${c.img?`<img src="${esc(src(c.img,'w780'))}" alt=""><span class="credit">${esc(c.img.film||'')}</span>`:''}${pickBtn('casting.'+i)}<span class="lab" contenteditable="true" data-p="casting.${i}.role">${esc(c.role)}</span><div class="desc" contenteditable="true" data-p="casting.${i}.desc">${esc(c.desc)}</div></div>`).join('')}</div></div>`);
   if(T.music&&T.music.style)S.push(`<div class="slide ref">${bgEl(T.musicImg||fr[fr.length-3]?.img||f0,'dim')}${pickBtn('musicImg')}<h2 class="t-big" style="top:12cqw;font-size:4.5cqw">MUSIC STYLE</h2><p class="t-body" style="top:19cqw"><b contenteditable="true" data-p="music.style">${esc(T.music.style)}</b><br><span contenteditable="true" data-p="music.how">${esc(T.music.how)}</span></p><a class="click" style="top:auto;bottom:10cqw" href="https://www.youtube.com/results?search_query=${encodeURIComponent(T.music.query||'')}" target="_blank" rel="noopener">REFERENCE — CLICK HERE</a></div>`);
   S.push(`<div class="slide thanks">${bgEl(T.closing||f0,'dim')}${pickBtn('closing')}<h2>THANK YOU</h2></div>`);
-  $('#deck').innerHTML=S.join('');$('#deck').classList.toggle('nocred',!$('#cCred').checked);$('#dStat').textContent=fr.length+' frames';window.scrollTo(0,0);
+  $('#deck').innerHTML=S.join('');$('#deck').classList.toggle('nocred',!$('#cCred').checked);$('#dStat').textContent=fr.length+' '+t('frames');window.scrollTo(0,0);
 }
 const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
 function setP(o,p,v){const ks=p.split('.');const last=ks.pop();const t=ks.reduce((a,k)=>a[k]=a[k]??{},o);t[last]=v}
@@ -353,20 +367,22 @@ function shrink(file,max,type){return new Promise(res=>{const im=new Image();im.
 /* ---------- image picker ---------- */
 let pk=null;
 function target(k){if(/^(frames|locations|casting)\.\d+$/.test(k)||k==='packshot')return getP(T,k);return null}
-function setImg(im){const t=target(pk);if(t)t.img=im;else T[pk]=im;$('#dPick').close();showDeck();saveT()}
-function grid(list){$('#pGrid').innerHTML=list.length?list.map((x,i)=>`<button data-i="${i}"><img src="${esc(IMG+'w300'+x.path)}" alt="" loading="lazy"><span>${esc(x.film)}</span></button>`).join(''):'<p class="note">مفيش صور. جرّب اسم فيلم تاني.</p>';$('#pGrid')._l=list}
-$('#deck').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;pk=b.dataset.k;const t=target(pk);
-  const pool=t?(t.cands||[]):(T.frames||[]).flatMap(f=>f.cands||[]).slice(0,60);
-  $('#pInfo').textContent=t?(t.shot||t.desc||t.name||'')+(t.films?' — '+t.films.map(f=>f.title).join(' / '):''):'اختار أي صورة من صور التريتمنت أو دوّر على فيلم';
+function setImg(im){const tg=target(pk);if(tg)tg.img=im;else T[pk]=im;$('#dPick').close();showDeck();saveT()}
+function grid(list){$('#pGrid').innerHTML=list.length?list.map((x,i)=>`<button data-i="${i}"><img src="${esc(IMG+'w300'+x.path)}" alt="" loading="lazy"><span>${esc(x.film)}</span></button>`).join(''):'<p class="note">'+t('noImgs')+'</p>';$('#pGrid')._l=list}
+$('#deck').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;pk=b.dataset.k;const tg=target(pk);
+  const pool=tg?(tg.cands||[]):(T.frames||[]).flatMap(f=>f.cands||[]).slice(0,60);
+  $('#pInfo').textContent=tg?(tg.shot||tg.desc||tg.name||'')+(tg.films?' — '+tg.films.map(f=>f.title).join(' / '):''):t('pickAny');
   $('#pQ').value='';grid(pool);$('#dPick').showModal()});
 $('#pGrid').onclick=e=>{const b=e.target.closest('button');if(b)setImg($('#pGrid')._l[b.dataset.i])};
-$('#pGo').onclick=async()=>{const q=$('#pQ').value.trim();if(!q)return;const m=q.match(/^(.*?)(?:\s+(\d{4}))?$/);$('#pGrid').innerHTML='<p class="note">بدوّر...</p>';try{grid(await stills(m[1],+m[2]||0))}catch(err){$('#pGrid').innerHTML='<p class="note">'+esc(err.message)+'</p>'}};
+$('#pGo').onclick=async()=>{const q=$('#pQ').value.trim();if(!q)return;const m=q.match(/^(.*?)(?:\s+(\d{4}))?$/);$('#pGrid').innerHTML='<p class="note">'+t('searching')+'</p>';try{grid(await stills(m[1],+m[2]||0))}catch(err){$('#pGrid').innerHTML='<p class="note">'+esc(err.message)+'</p>'}};
 $('#pQ').onkeydown=e=>{if(e.key==='Enter')$('#pGo').click()};
 $('#pUp').onclick=()=>$('#pFile').click();
 $('#pFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;setImg({data:await shrink(f,1600),film:''});e.target.value=''};
 $('#pX').onclick=()=>$('#dPick').close();
 
-listSaved();
+$('#bLang').onclick=()=>{lang=lang==='en'?'ar':'en';LS.set('tr.lang',lang);if(lang==='en'&&$('#fDia').value.startsWith('Egyptian'))$('#fDia').value='English';else if(lang==='ar'&&$('#fDia').value==='English')$('#fDia').value='Egyptian colloquial Arabic';applyLang();listSaved();if(T&&!$('#vDeck').classList.contains('hide'))showDeck()};
+if(lang==='en')$('#fDia').value='English';
+applyLang();listSaved();
 if(!cfg.key||!cfg.tmdb)setTimeout(openSet,300);
 }
 </script>
