@@ -44,6 +44,8 @@ header .sp{flex:1}
 .mic{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
 .mic button.rec{background:#c8102e;color:#fff}
 .mic small{color:var(--mut)}
+#rev{flex-basis:100%;background:var(--p);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:14px}
+#rev summary{cursor:pointer;font-weight:700;color:var(--y)}#rev ul{margin:8px 0 4px;padding-inline-start:20px;color:var(--ink)}#rev li{margin:3px 0}
 #att{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 #att span{display:inline-flex;gap:8px;align-items:center;background:var(--p2);border:1px solid var(--line);border-radius:20px;padding:4px 6px 4px 12px;font-size:14px}
 #att button{min-height:30px;padding:2px 10px;border-radius:14px}
@@ -160,6 +162,7 @@ header .sp{flex:1}
     <button id="bDedupe" data-t="dedupe">شيل الصور المكررة</button>
     <input type="file" id="fLogo" accept="image/*" class="hide">
     <span class="note" id="dStat"></span>
+    <details id="rev" class="hide"><summary id="revS"></summary><ul id="revL"></ul></details>
   </div>
   <div id="deck"></div>
 </section>
@@ -217,8 +220,8 @@ let cfg=LS.get('tr.cfg',{key:'',tmdb:'',model:'claude-opus-5-5',dir:'ALAADIN',au
 if(!cfg.v2){cfg.model='claude-opus-5-5';cfg.v2=1;LS.set('tr.cfg',cfg)}
 let lang=LS.get('tr.lang','ar');
 const D={
-ar:{home:'بريف جديد',settings:'الإعدادات',intro:'اكتب البريف أو سجّله بصوتك. لو فيه سكريبت أو كوبي جاهز حطه في الخانة التانية وهيتساب زي ما هو.',brand:'البراند / العميل',brandPh:'مثلاً: Vimto',brief:'البريف',briefPh:'الفكرة، الرسالة، الجمهور، التون، أي حاجة في دماغك...',micStart:'● سجّل بصوتك',micStop:'■ وقّف التسجيل',micIdle:'بيكتب كلامك وإنت بتتكلم',micOn:'بسمعك...',micDone:'اتسجل. تقدر تكمل تسجيل أو تعدّل بإيدك',micErr:'التسجيل وقف: ',micNo:'التسجيل محتاج Chrome أو Safari',script:'السكريبت / الكوبي (اختياري)',scriptPh:'لو الحوار جاهز من الوكالة الصقه هنا',len:'المدة',l30:'30 ثانية',l60:'45–60 ثانية',l90:'90 ثانية',l15:'15 ثانية',dia:'لغة الحوار',dEg:'عربي — عامية مصرية',dGulf:'عربي — خليجي',dMsa:'عربي — فصحى',dEn:'English',go:'اعمل التريتمنت',none:'لسه مفيش تريتمنتات محفوظة.',pdf:'نزّل PDF',save:'احفظ',cred:'أسماء الأفلام على الصور',logo:'لوجو البراند',keysNote:'المفاتيح بتتحفظ على الجهاز ده بس، مش بتترفع على الموقع ولا حد غيرك يشوفها.',tmdbHint:'(v3 key أو Read Access Token)',model:'موديل الكتابة',dir:'اسم المخرج على التريتمنت',auto:'Claude يختار أنسب صورة لكل فريم بنفسه (بيشوف الصور)',ok:'حفظ',cancel:'إلغاء',pqPh:'اسم فيلم بالإنجليزي، مثلاً Drive 2011',search:'دوّر',upload:'ارفع صورة',close:'قفل',needKey:'حط Claude API key من الإعدادات',needTmdb:'حط TMDB key من الإعدادات',needBrief:'اكتب البريف الأول',writing:'Claude بيكتب التريتمنت...',chars:' حرف',imgs:'بجيب صور من أفلام حقيقية...',imgsAuto:'بجيب صور من أفلام حقيقية وClaude بيختار الأنسب...',full:'المساحة اتملت — امسح تريتمنتات قديمة أو قلل الصور المرفوعة',saved:'اتحفظ',change:'غيّر الصورة',pickAny:'اختار أي صورة من صور التريتمنت أو دوّر على فيلم',searching:'بدوّر...',noImgs:'مفيش صور. جرّب اسم فيلم تاني.',frames:'فريم',dedupe:'شيل الصور المكررة',upBtn:'⇪ ارفع بريف (Word / PDF)',upIdle:'Word بيتحط نصه في الخانة، وPDF بيتبعت لـ Claude زي ما هو',upDocx:'اتحط نص الملف في خانة البريف',upPdf:'الـ PDF هيتبعت لـ Claude مع البريف',upErr:'مقدرتش أقرا الملف: ',upBad:'الملف لازم يبقى Word (.docx) أو PDF أو txt',remove:'شيل',export:'⇩ Export',pdf:'PDF (للعرض)',pptx:'Keynote / PowerPoint (.pptx) — قابل للتعديل',building:'بجهّز ملف الـ Keynote... ',built:'اتنزّل الملف. افتحه في Keynote'},
-en:{home:'New brief',settings:'Settings',intro:'Type the brief or record it with your voice. If there is a ready script or copy, paste it in the second box and it will be kept as is.',brand:'Brand / client',brandPh:'e.g. Vimto',brief:'Brief',briefPh:'The idea, message, audience, tone, anything on your mind...',micStart:'● Record your voice',micStop:'■ Stop recording',micIdle:'Writes your words as you speak',micOn:'Listening...',micDone:'Recorded. Keep recording or edit by hand',micErr:'Recording stopped: ',micNo:'Recording needs Chrome or Safari',script:'Script / copy (optional)',scriptPh:'Paste the agency dialogue here if you have it',len:'Length',l30:'30 seconds',l60:'45–60 seconds',l90:'90 seconds',l15:'15 seconds',dia:'Dialogue language',dEg:'Arabic — Egyptian',dGulf:'Arabic — Gulf',dMsa:'Arabic — Standard',dEn:'English',go:'Make the treatment',none:'No saved treatments yet.',pdf:'Download PDF',save:'Save',cred:'Film names on stills',logo:'Brand logo',keysNote:'Keys are saved on this device only. They are never uploaded to the site and nobody else sees them.',tmdbHint:'(v3 key or Read Access Token)',model:'Writing model',dir:'Director name on the treatment',auto:'Let Claude pick the best still for each frame (it looks at the images)',ok:'Save',cancel:'Cancel',pqPh:'Film title in English, e.g. Drive 2011',search:'Search',upload:'Upload image',close:'Close',needKey:'Add your Claude API key in Settings',needTmdb:'Add your TMDB key in Settings',needBrief:'Write the brief first',writing:'Claude is writing the treatment...',chars:' characters',imgs:'Fetching real film stills...',imgsAuto:'Fetching real film stills and letting Claude pick...',full:'Storage is full — delete old treatments or use fewer uploaded images',saved:'Saved',change:'Change still',pickAny:'Pick any still from this treatment or search a film',searching:'Searching...',noImgs:'No stills found. Try another film title.',frames:'frames',dedupe:'Remove repeated stills',upBtn:'⇪ Upload brief (Word / PDF)',upIdle:'Word text goes into the box; PDFs are sent to Claude as they are',upDocx:'File text added to the brief box',upPdf:'The PDF will be sent to Claude with the brief',upErr:'Could not read the file: ',upBad:'Use a Word (.docx), PDF or txt file',remove:'Remove',export:'⇩ Export',pdf:'PDF (for viewing)',pptx:'Keynote / PowerPoint (.pptx) — editable',building:'Building the Keynote file... ',built:'Downloaded. Open it in Keynote'}};
+ar:{home:'بريف جديد',settings:'الإعدادات',intro:'اكتب البريف أو سجّله بصوتك. لو فيه سكريبت أو كوبي جاهز حطه في الخانة التانية وهيتساب زي ما هو.',brand:'البراند / العميل',brandPh:'مثلاً: Vimto',brief:'البريف',briefPh:'الفكرة، الرسالة، الجمهور، التون، أي حاجة في دماغك...',micStart:'● سجّل بصوتك',micStop:'■ وقّف التسجيل',micIdle:'بيكتب كلامك وإنت بتتكلم',micOn:'بسمعك...',micDone:'اتسجل. تقدر تكمل تسجيل أو تعدّل بإيدك',micErr:'التسجيل وقف: ',micNo:'التسجيل محتاج Chrome أو Safari',script:'السكريبت / الكوبي (اختياري)',scriptPh:'لو الحوار جاهز من الوكالة الصقه هنا',len:'المدة',l30:'30 ثانية',l60:'45–60 ثانية',l90:'90 ثانية',l15:'15 ثانية',dia:'لغة الحوار',dEg:'عربي — عامية مصرية',dGulf:'عربي — خليجي',dMsa:'عربي — فصحى',dEn:'English',go:'اعمل التريتمنت',none:'لسه مفيش تريتمنتات محفوظة.',pdf:'نزّل PDF',save:'احفظ',cred:'أسماء الأفلام على الصور',logo:'لوجو البراند',keysNote:'المفاتيح بتتحفظ على الجهاز ده بس، مش بتترفع على الموقع ولا حد غيرك يشوفها.',tmdbHint:'(v3 key أو Read Access Token)',model:'موديل الكتابة',dir:'اسم المخرج على التريتمنت',auto:'Claude يختار أنسب صورة لكل فريم بنفسه (بيشوف الصور)',ok:'حفظ',cancel:'إلغاء',pqPh:'اسم فيلم بالإنجليزي، مثلاً Drive 2011',search:'دوّر',upload:'ارفع صورة',close:'قفل',needKey:'حط Claude API key من الإعدادات',needTmdb:'حط TMDB key من الإعدادات',needBrief:'اكتب البريف الأول',writing:'Claude بيكتب التريتمنت...',chars:' حرف',imgs:'بجيب صور من أفلام حقيقية...',imgsAuto:'بجيب صور من أفلام حقيقية وClaude بيختار الأنسب...',full:'المساحة اتملت — امسح تريتمنتات قديمة أو قلل الصور المرفوعة',saved:'اتحفظ',change:'غيّر الصورة',pickAny:'اختار أي صورة من صور التريتمنت أو دوّر على فيلم',searching:'بدوّر...',noImgs:'مفيش صور. جرّب اسم فيلم تاني.',frames:'فريم',dedupe:'شيل الصور المكررة',upBtn:'⇪ ارفع بريف (Word / PDF)',reviewing:'Claude بيراجع التريتمنت كله...',revImgs:'بيتفرج على الصور',revText:'بيراجع الكلام',revSum:'✓ المراجعة: اتعدّل ',revNone:'✓ المراجعة: التريتمنت تمام، مفيش تعديلات',revItems:' حاجة',revImg:'صورة اتغيرت: ',revWeak:'مفيش صورة مناسبة، محتاجة تختار بإيدك: ',upIdle:'Word بيتحط نصه في الخانة، وPDF بيتبعت لـ Claude زي ما هو',upDocx:'اتحط نص الملف في خانة البريف',upPdf:'الـ PDF هيتبعت لـ Claude مع البريف',upErr:'مقدرتش أقرا الملف: ',upBad:'الملف لازم يبقى Word (.docx) أو PDF أو txt',remove:'شيل',export:'⇩ Export',pdf:'PDF (للعرض)',pptx:'Keynote / PowerPoint (.pptx) — قابل للتعديل',building:'بجهّز ملف الـ Keynote... ',built:'اتنزّل الملف. افتحه في Keynote'},
+en:{home:'New brief',settings:'Settings',intro:'Type the brief or record it with your voice. If there is a ready script or copy, paste it in the second box and it will be kept as is.',brand:'Brand / client',brandPh:'e.g. Vimto',brief:'Brief',briefPh:'The idea, message, audience, tone, anything on your mind...',micStart:'● Record your voice',micStop:'■ Stop recording',micIdle:'Writes your words as you speak',micOn:'Listening...',micDone:'Recorded. Keep recording or edit by hand',micErr:'Recording stopped: ',micNo:'Recording needs Chrome or Safari',script:'Script / copy (optional)',scriptPh:'Paste the agency dialogue here if you have it',len:'Length',l30:'30 seconds',l60:'45–60 seconds',l90:'90 seconds',l15:'15 seconds',dia:'Dialogue language',dEg:'Arabic — Egyptian',dGulf:'Arabic — Gulf',dMsa:'Arabic — Standard',dEn:'English',go:'Make the treatment',none:'No saved treatments yet.',pdf:'Download PDF',save:'Save',cred:'Film names on stills',logo:'Brand logo',keysNote:'Keys are saved on this device only. They are never uploaded to the site and nobody else sees them.',tmdbHint:'(v3 key or Read Access Token)',model:'Writing model',dir:'Director name on the treatment',auto:'Let Claude pick the best still for each frame (it looks at the images)',ok:'Save',cancel:'Cancel',pqPh:'Film title in English, e.g. Drive 2011',search:'Search',upload:'Upload image',close:'Close',needKey:'Add your Claude API key in Settings',needTmdb:'Add your TMDB key in Settings',needBrief:'Write the brief first',writing:'Claude is writing the treatment...',chars:' characters',imgs:'Fetching real film stills...',imgsAuto:'Fetching real film stills and letting Claude pick...',full:'Storage is full — delete old treatments or use fewer uploaded images',saved:'Saved',change:'Change still',pickAny:'Pick any still from this treatment or search a film',searching:'Searching...',noImgs:'No stills found. Try another film title.',frames:'frames',dedupe:'Remove repeated stills',upBtn:'⇪ Upload brief (Word / PDF)',reviewing:'Claude is reviewing the whole treatment...',revImgs:'checking the stills',revText:'checking the writing',revSum:'✓ Review: fixed ',revNone:'✓ Review: all good, no changes',revItems:' items',revImg:'Still replaced: ',revWeak:'No fitting still, pick one by hand: ',upIdle:'Word text goes into the box; PDFs are sent to Claude as they are',upDocx:'File text added to the brief box',upPdf:'The PDF will be sent to Claude with the brief',upErr:'Could not read the file: ',upBad:'Use a Word (.docx), PDF or txt file',remove:'Remove',export:'⇩ Export',pdf:'PDF (for viewing)',pptx:'Keynote / PowerPoint (.pptx) — editable',building:'Building the Keynote file... ',built:'Downloaded. Open it in Keynote'}};
 const t=k=>(D[lang]&&D[lang][k])||D.ar[k]||k;
 function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='en'?'ltr':'rtl';
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
@@ -343,7 +346,9 @@ $('#bGo').onclick=async()=>{
     let done=0;
     await pool(jobs,4,async j=>{j.cands=await candidates(j.films);const isCast=(tr.casting||[]).includes(j);const shot=isCast?('Casting reference portrait for the role '+j.role+': '+j.desc):(j.shot||j.line_ar||j.name||'');const who=j.who||(isCast?j.desc:'');let k=await autoPick(shot,j.cands,who);if(k<0){j.weak=true;k=0}j.img=j.cands[k]||null;done++;prog(t(cfg.auto?'imgsAuto':'imgs'),.45+.55*done/jobs.length,done+' / '+jobs.length)});
     if(tr.closing_film){const c=await candidates([tr.closing_film]);tr.closing=c[0]||null}
-    T=tr;dedupe();saveT();showDeck();$('#prog').classList.add('hide');
+    T=tr;dedupe();
+    await review(tr,user,!!$('#fScript').value.trim());
+    saveT();showDeck();$('#prog').classList.add('hide');
   }catch(e){$('#err').textContent=e.message}
   $('#bGo').disabled=false;
 };
@@ -352,6 +357,50 @@ function dedupe(){const used=new Set();const jobs=[...(T.frames||[]),T.packshot,
   for(const j of jobs){if(!j.img||j.img.data){continue}
     if(used.has(j.img.path)){const alt=(j.cands||[]).find(c=>!used.has(c.path));if(alt)j.img=alt}
     used.add(j.img.path)}}
+/* ---------- automatic review pass ---------- */
+const EDITABLE=/^(hello|tagline_ar|tagline_en|(approach2?)\.(heading|body|punch)|frames\.\d+\.(speaker|line|direction|camera|arrow|shot|who)|packshot\.line_ar|locations\.\d+\.name|casting\.\d+\.(role|desc)|music\.(style|how))$/;
+async function review(tr,brief,hasScript){
+  const notes=[];
+  // 1) look at every chosen still next to what the frame needs
+  prog(t('reviewing'),.9,t('revImgs'));
+  const jobs=[];(tr.frames||[]).forEach((f,i)=>jobs.push(['frames.'+i,f,f.shot||'',f.who||'']));
+  if(tr.packshot)jobs.push(['packshot',tr.packshot,'packshot background: calm, product-free setting','']);
+  (tr.locations||[]).forEach((l,i)=>jobs.push(['locations.'+i,l,'location: '+l.name+'. '+(l.shot||''),'']));
+  (tr.casting||[]).forEach((c,i)=>jobs.push(['casting.'+i,c,'casting reference for '+c.role+': '+c.desc,c.desc]));
+  const withImg=jobs.filter(j=>j[1].img&&j[1].img.path);
+  if(withImg.length){
+    const content=[{type:'text',text:'You are a commercial director reviewing the reference stills of a treatment before it goes to the client. For each numbered still, check: (a) it is a real photographic film frame, not a poster, key art, illustration, collage or image with text/logos; (b) if a person is described, the main person matches gender and roughly age; (c) it fits the frame description well enough that a client would understand the shot. Be strict but fair. Reply with JSON only: {"bad":[{"key":"frames.3","reason":"short reason"}]} — an empty list if all are fine.'}];
+    withImg.forEach(([k,j,d,w])=>{content.push({type:'text',text:k+' — needs: '+d+(w?' | person: '+w:'')+' | current still from '+j.img.film});content.push({type:'image',source:{type:'url',url:IMG+'w300'+j.img.path}})});
+    let bad=[];try{bad=parseJSON(await claude({model:'claude-sonnet-5-5',max_tokens:2000,messages:[{role:'user',content}]})).bad||[]}catch(e){}
+    const used=new Set(jobs.map(j=>j[1].img&&j[1].img.path).filter(Boolean));
+    let n=0;for(const b of bad){const job=jobs.find(j=>j[0]===b.key);if(!job)continue;const [k,j,d,w]=job;
+      prog(t('reviewing'),.9+.05*(++n/bad.length),t('revImgs')+' '+n+'/'+bad.length);
+      const rest=(j.cands||[]).filter(c=>!used.has(c.path));const pick=rest.length?await autoPick(d,rest,w):-1;
+      if(pick>=0){j.img=rest[pick];used.add(j.img.path);j.weak=false;notes.push(t('revImg')+k+' — '+(b.reason||''))}
+      else{j.weak=true;notes.push(t('revWeak')+k+' — '+(b.reason||''))}}
+  }
+  // 2) read the whole treatment as a director and fix the writing
+  prog(t('reviewing'),.96,t('revText'));
+  const lean=JSON.stringify(tr,(k,v)=>['cands','img','closing','id','created','weak','review','logo'].includes(k)?undefined:v);
+  const ask=`You are ALAADIN reviewing your own director's treatment before sending it to the client. Read all of it against the brief and the house style (short confident English strategy in first person with one filmmaking device tied to the brand promise and a bold punchline; escalating comedy calm→absurd→silence→product→button line; natural dialogue in the requested dialect; one frame per beat; clear English camera directions; consistent character names; consistent casting with the frames; the tagline used the same way everywhere; correct spelling in Arabic and English; frame count fitting the length).
+${hasScript?'The client supplied a script: NEVER change any dialogue in frames.N.line.':''}
+Only fix real problems. Do not rewrite things that already work.
+BRIEF:
+${brief}
+TREATMENT JSON:
+${lean}
+Reply with JSON only: {"fixes":[{"path":"frames.4.camera","value":"new text","why":"short reason"}]}. Allowed paths: hello, tagline_ar, tagline_en, approach.heading|body|punch, approach2.heading|body|punch, frames.N.speaker|line|direction|camera|arrow|shot|who, packshot.line_ar, locations.N.name, casting.N.role|desc, music.style|how. Write each "why" in ${lang==='en'?'English':'Egyptian Arabic'}. Return {"fixes":[]} if nothing needs fixing.`;
+  try{const r=parseJSON(await claude({model:cfg.model,max_tokens:6000,messages:[{role:'user',content:ask}]}));
+    for(const f of (r.fixes||[])){if(!f||typeof f.value!=='string'||!EDITABLE.test(f.path||''))continue;if(hasScript&&/^frames\.\d+\.line$/.test(f.path))continue;
+      const before=getP(tr,f.path);if(before===undefined&&!/^frames\.\d+\./.test(f.path))continue;if(/^frames\.(\d+)/.test(f.path)&&!tr.frames[+f.path.split('.')[1]])continue;
+      if(before===f.value)continue;setP(tr,f.path,f.value);notes.push(f.path+': '+(f.why||''))}
+  }catch(e){}
+  tr.review=notes;
+}
+function showReview(){const r=T&&T.review;if(!r){$('#rev').classList.add('hide');return}
+  $('#rev').classList.remove('hide');$('#revS').textContent=r.length?t('revSum')+r.length+t('revItems'):t('revNone');
+  $('#revL').innerHTML=r.map(x=>'<li>'+esc(x)+'</li>').join('')}
+
 /* ---------- saved ---------- */
 function saveT(){if(!T)return;const all=LS.get('tr.all',[]).filter(x=>x.id!==T.id);all.unshift(T);
   if(!LS.set('tr.all',all.slice(0,30))){$('#dStat').textContent=t('full')}else $('#dStat').textContent=t('saved')}
@@ -387,7 +436,7 @@ function showDeck(){
   const C=T.casting||[];if(C.length)S.push(`<div class="slide cast"><h3>CASTING</h3><div class="ppl">${C.map((c,i)=>`<div class="cell">${c.img?`<img src="${esc(src(c.img,'w780'))}" alt=""><span class="credit">${esc(c.img.film||'')}</span>`:''}${pickBtn('casting.'+i)}<span class="lab" contenteditable="true" data-p="casting.${i}.role">${esc(c.role)}</span><div class="desc" contenteditable="true" data-p="casting.${i}.desc">${esc(c.desc)}</div></div>`).join('')}</div></div>`);
   if(T.music&&T.music.style)S.push(`<div class="slide ref">${bgEl(T.musicImg||fr[fr.length-3]?.img||f0,'dim')}${pickBtn('musicImg')}<h2 class="t-big" style="top:12cqw;font-size:4.5cqw">MUSIC STYLE</h2><p class="t-body" style="top:19cqw"><b contenteditable="true" data-p="music.style">${esc(T.music.style)}</b><br><span contenteditable="true" data-p="music.how">${esc(T.music.how)}</span></p><a class="click" style="top:auto;bottom:10cqw" href="https://www.youtube.com/results?search_query=${encodeURIComponent(T.music.query||'')}" target="_blank" rel="noopener">REFERENCE — CLICK HERE</a></div>`);
   S.push(`<div class="slide thanks">${bgEl(T.closing||f0,'dim')}${pickBtn('closing')}<h2>THANK YOU</h2></div>`);
-  $('#deck').innerHTML=S.join('');$('#deck').classList.toggle('nocred',!$('#cCred').checked);$('#dStat').textContent=fr.length+' '+t('frames');window.scrollTo(0,0);
+  $('#deck').innerHTML=S.join('');showReview();$('#deck').classList.toggle('nocred',!$('#cCred').checked);$('#dStat').textContent=fr.length+' '+t('frames');window.scrollTo(0,0);
 }
 const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
 function setP(o,p,v){const ks=p.split('.');const last=ks.pop();const t=ks.reduce((a,k)=>a[k]=a[k]??{},o);t[last]=v}
