@@ -127,6 +127,15 @@ header .sp{flex:1}
 .tag{display:grid;place-content:center;text-align:center;gap:1.4cqw;background:#000}
 .tag .ar{font:900 7.5cqw/1.15 Cairo;unicode-bidi:plaintext;color:var(--y)}
 .tag .en{font:400 2.6cqw/1 Anton;letter-spacing:.2cqw;text-transform:uppercase}
+.alts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-12px 0 6px;padding:8px 10px;background:var(--p);border:1px solid var(--line);border-radius:0 0 8px 8px;direction:inherit}
+.alts span{font:600 13px Cairo,Inter;color:var(--mut);margin-inline-end:4px}
+.alts button{position:relative;padding:0;min-height:0;width:120px;aspect-ratio:16/9;overflow:hidden;border:2px solid transparent;border-radius:6px;background:#111}
+.alts button img{width:100%;height:100%;object-fit:cover;display:block}
+.alts button b{position:absolute;top:2px;left:2px;font:700 11px Inter;background:#000c;color:#aaa;padding:1px 4px;border-radius:3px}.alts button b.ok{color:var(--y)}
+.alts button:hover,.alts button:focus-visible{border-color:var(--y)}
+.alts button.more{width:auto;aspect-ratio:auto;padding:8px 12px;font:600 13px Cairo,Inter;color:var(--ink);background:var(--p2)}
+.moodtag{position:absolute;left:1.2cqw;bottom:13%;z-index:3;font:600 .9cqw Inter;color:#000;background:var(--y);padding:.25cqw .6cqw;border-radius:.3cqw}
+@media(max-width:700px){.alts button{width:84px}}
 .need{position:absolute;inset:0 0 11.5% 0;display:grid;place-content:center;gap:1cqw;text-align:center;padding:0 12cqw;background:repeating-linear-gradient(135deg,#0c0c0e 0 2cqw,#121215 2cqw 4cqw);font:400 1.6cqw/1.4 Inter;color:#bbb}
 .need b{font:400 3cqw/1 Anton;color:var(--y);letter-spacing:.1cqw}
 .frame .bar{position:absolute;left:0;right:0;bottom:0;height:11.5%;background:#000;display:flex;align-items:center;justify-content:center;padding:0 4cqw}
@@ -206,7 +215,7 @@ dialog h3{font:400 24px Anton;margin:0 0 6px;direction:ltr;text-align:start}
 @media print{
   @page{size:1600px 900px;margin:0}
   html,body{background:#000}
-  header,.tools,#vBrief,dialog,.pick{display:none!important}
+  header,.tools,#vBrief,dialog,.pick,.alts,.moodtag{display:none!important}
   #vDeck{display:block!important;padding:0}
   #deck{display:block;max-width:none;padding:0;margin:0;gap:0}
   .slide{width:1600px;height:900px;aspect-ratio:auto;border-radius:0;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -223,8 +232,8 @@ let cfg=LS.get('tr.cfg',{key:'',tmdb:'',model:'claude-opus-5-5',dir:'ALAADIN',au
 if(!cfg.v2){cfg.model='claude-opus-5-5';cfg.v2=1;LS.set('tr.cfg',cfg)}
 let lang=LS.get('tr.lang','ar');
 const D={
-ar:{home:'بريف جديد',settings:'الإعدادات',intro:'اكتب البريف أو سجّله بصوتك. لو فيه سكريبت أو كوبي جاهز حطه في الخانة التانية وهيتساب زي ما هو.',brand:'البراند / العميل',brandPh:'مثلاً: Vimto',brief:'البريف',briefPh:'الفكرة، الرسالة، الجمهور، التون، أي حاجة في دماغك...',micStart:'● سجّل بصوتك',micStop:'■ وقّف التسجيل',micIdle:'بيكتب كلامك وإنت بتتكلم',micOn:'بسمعك...',micDone:'اتسجل. تقدر تكمل تسجيل أو تعدّل بإيدك',micErr:'التسجيل وقف: ',micNo:'التسجيل محتاج Chrome أو Safari',script:'السكريبت / الكوبي (اختياري)',scriptPh:'لو الحوار جاهز من الوكالة الصقه هنا',len:'المدة',l30:'30 ثانية',l60:'45–60 ثانية',l90:'90 ثانية',l15:'15 ثانية',dia:'لغة الحوار',dEg:'عربي — عامية مصرية',dGulf:'عربي — خليجي',dMsa:'عربي — فصحى',dEn:'English',go:'اعمل التريتمنت',none:'لسه مفيش تريتمنتات محفوظة.',pdf:'نزّل PDF',save:'احفظ',cred:'أسماء الأفلام على الصور',logo:'لوجو البراند',keysNote:'المفاتيح بتتحفظ على الجهاز ده بس، مش بتترفع على الموقع ولا حد غيرك يشوفها.',tmdbHint:'(v3 key أو Read Access Token)',model:'موديل الكتابة',dir:'اسم المخرج على التريتمنت',auto:'Claude يختار أنسب صورة لكل فريم بنفسه (بيشوف الصور)',ok:'حفظ',cancel:'إلغاء',pqPh:'اسم فيلم بالإنجليزي، مثلاً Drive 2011',search:'دوّر',upload:'ارفع صورة',close:'قفل',needKey:'حط Claude API key من الإعدادات',needTmdb:'حط TMDB key من الإعدادات',needBrief:'اكتب البريف الأول',writing:'Claude بيكتب التريتمنت...',chars:' حرف',imgs:'بجيب صور من أفلام حقيقية...',imgsAuto:'بجيب صور من أفلام حقيقية وClaude بيختار الأنسب...',full:'المساحة اتملت — امسح تريتمنتات قديمة أو قلل الصور المرفوعة',saved:'اتحفظ',change:'غيّر الصورة',pickAny:'اختار أي صورة من صور التريتمنت أو دوّر على فيلم',searching:'بدوّر...',noImgs:'مفيش صور. جرّب اسم فيلم تاني.',frames:'فريم',dedupe:'شيل الصور المكررة',upBtn:'⇪ ارفع بريف (Word / PDF)',needStill:'NEEDS A STILL',dlHint:'نزّل الصورة وارفعها من «ارفع صورة»',reviewing:'Claude بيراجع التريتمنت كله...',revImgs:'بيتفرج على الصور',revText:'بيراجع الكلام',revSum:'✓ المراجعة: اتعدّل ',revNone:'✓ المراجعة: التريتمنت تمام، مفيش تعديلات',revItems:' حاجة',revImg:'صورة اتغيرت: ',revWeak:'مفيش صورة مناسبة، محتاجة تختار بإيدك: ',upIdle:'Word بيتحط نصه في الخانة، وPDF بيتبعت لـ Claude زي ما هو',upDocx:'اتحط نص الملف في خانة البريف',upPdf:'الـ PDF هيتبعت لـ Claude مع البريف',upErr:'مقدرتش أقرا الملف: ',upBad:'الملف لازم يبقى Word (.docx) أو PDF أو txt',remove:'شيل',export:'⇩ Export',pdf:'PDF (للعرض)',pptx:'Keynote / PowerPoint (.pptx) — قابل للتعديل',building:'بجهّز ملف الـ Keynote... ',built:'اتنزّل الملف. افتحه في Keynote'},
-en:{home:'New brief',settings:'Settings',intro:'Type the brief or record it with your voice. If there is a ready script or copy, paste it in the second box and it will be kept as is.',brand:'Brand / client',brandPh:'e.g. Vimto',brief:'Brief',briefPh:'The idea, message, audience, tone, anything on your mind...',micStart:'● Record your voice',micStop:'■ Stop recording',micIdle:'Writes your words as you speak',micOn:'Listening...',micDone:'Recorded. Keep recording or edit by hand',micErr:'Recording stopped: ',micNo:'Recording needs Chrome or Safari',script:'Script / copy (optional)',scriptPh:'Paste the agency dialogue here if you have it',len:'Length',l30:'30 seconds',l60:'45–60 seconds',l90:'90 seconds',l15:'15 seconds',dia:'Dialogue language',dEg:'Arabic — Egyptian',dGulf:'Arabic — Gulf',dMsa:'Arabic — Standard',dEn:'English',go:'Make the treatment',none:'No saved treatments yet.',pdf:'Download PDF',save:'Save',cred:'Film names on stills',logo:'Brand logo',keysNote:'Keys are saved on this device only. They are never uploaded to the site and nobody else sees them.',tmdbHint:'(v3 key or Read Access Token)',model:'Writing model',dir:'Director name on the treatment',auto:'Let Claude pick the best still for each frame (it looks at the images)',ok:'Save',cancel:'Cancel',pqPh:'Film title in English, e.g. Drive 2011',search:'Search',upload:'Upload image',close:'Close',needKey:'Add your Claude API key in Settings',needTmdb:'Add your TMDB key in Settings',needBrief:'Write the brief first',writing:'Claude is writing the treatment...',chars:' characters',imgs:'Fetching real film stills...',imgsAuto:'Fetching real film stills and letting Claude pick...',full:'Storage is full — delete old treatments or use fewer uploaded images',saved:'Saved',change:'Change still',pickAny:'Pick any still from this treatment or search a film',searching:'Searching...',noImgs:'No stills found. Try another film title.',frames:'frames',dedupe:'Remove repeated stills',upBtn:'⇪ Upload brief (Word / PDF)',needStill:'NEEDS A STILL',dlHint:'Save the image, then use «Upload image»',reviewing:'Claude is reviewing the whole treatment...',revImgs:'checking the stills',revText:'checking the writing',revSum:'✓ Review: fixed ',revNone:'✓ Review: all good, no changes',revItems:' items',revImg:'Still replaced: ',revWeak:'No fitting still, pick one by hand: ',upIdle:'Word text goes into the box; PDFs are sent to Claude as they are',upDocx:'File text added to the brief box',upPdf:'The PDF will be sent to Claude with the brief',upErr:'Could not read the file: ',upBad:'Use a Word (.docx), PDF or txt file',remove:'Remove',export:'⇩ Export',pdf:'PDF (for viewing)',pptx:'Keynote / PowerPoint (.pptx) — editable',building:'Building the Keynote file... ',built:'Downloaded. Open it in Keynote'}};
+ar:{home:'بريف جديد',settings:'الإعدادات',intro:'اكتب البريف أو سجّله بصوتك. لو فيه سكريبت أو كوبي جاهز حطه في الخانة التانية وهيتساب زي ما هو.',brand:'البراند / العميل',brandPh:'مثلاً: Vimto',brief:'البريف',briefPh:'الفكرة، الرسالة، الجمهور، التون، أي حاجة في دماغك...',micStart:'● سجّل بصوتك',micStop:'■ وقّف التسجيل',micIdle:'بيكتب كلامك وإنت بتتكلم',micOn:'بسمعك...',micDone:'اتسجل. تقدر تكمل تسجيل أو تعدّل بإيدك',micErr:'التسجيل وقف: ',micNo:'التسجيل محتاج Chrome أو Safari',script:'السكريبت / الكوبي (اختياري)',scriptPh:'لو الحوار جاهز من الوكالة الصقه هنا',len:'المدة',l30:'30 ثانية',l60:'45–60 ثانية',l90:'90 ثانية',l15:'15 ثانية',dia:'لغة الحوار',dEg:'عربي — عامية مصرية',dGulf:'عربي — خليجي',dMsa:'عربي — فصحى',dEn:'English',go:'اعمل التريتمنت',none:'لسه مفيش تريتمنتات محفوظة.',pdf:'نزّل PDF',save:'احفظ',cred:'أسماء الأفلام على الصور',logo:'لوجو البراند',keysNote:'المفاتيح بتتحفظ على الجهاز ده بس، مش بتترفع على الموقع ولا حد غيرك يشوفها.',tmdbHint:'(v3 key أو Read Access Token)',model:'موديل الكتابة',dir:'اسم المخرج على التريتمنت',auto:'Claude يختار أنسب صورة لكل فريم بنفسه (بيشوف الصور)',ok:'حفظ',cancel:'إلغاء',pqPh:'اسم فيلم بالإنجليزي، مثلاً Drive 2011',search:'دوّر',upload:'ارفع صورة',close:'قفل',needKey:'حط Claude API key من الإعدادات',needTmdb:'حط TMDB key من الإعدادات',needBrief:'اكتب البريف الأول',writing:'Claude بيكتب التريتمنت...',chars:' حرف',imgs:'بجيب صور من أفلام حقيقية...',imgsAuto:'بجيب صور من أفلام حقيقية وClaude بيختار الأنسب...',full:'المساحة اتملت — امسح تريتمنتات قديمة أو قلل الصور المرفوعة',saved:'اتحفظ',change:'غيّر الصورة',pickAny:'اختار أي صورة من صور التريتمنت أو دوّر على فيلم',searching:'بدوّر...',noImgs:'مفيش صور. جرّب اسم فيلم تاني.',frames:'فريم',dedupe:'شيل الصور المكررة',upBtn:'⇪ ارفع بريف (Word / PDF)',needStill:'NEEDS A STILL',dlHint:'نزّل الصورة وارفعها من «ارفع صورة»',altsPick:'اختار صورة:',altsOther:'بدائل:',altsMore:'كل الصور / دوّر',moodRef:'MOOD REF',reviewing:'Claude بيراجع التريتمنت كله...',revImgs:'بيتفرج على الصور',revText:'بيراجع الكلام',revSum:'✓ المراجعة: اتعدّل ',revNone:'✓ المراجعة: التريتمنت تمام، مفيش تعديلات',revItems:' حاجة',revImg:'صورة اتغيرت: ',revWeak:'مفيش صورة مناسبة، محتاجة تختار بإيدك: ',upIdle:'Word بيتحط نصه في الخانة، وPDF بيتبعت لـ Claude زي ما هو',upDocx:'اتحط نص الملف في خانة البريف',upPdf:'الـ PDF هيتبعت لـ Claude مع البريف',upErr:'مقدرتش أقرا الملف: ',upBad:'الملف لازم يبقى Word (.docx) أو PDF أو txt',remove:'شيل',export:'⇩ Export',pdf:'PDF (للعرض)',pptx:'Keynote / PowerPoint (.pptx) — قابل للتعديل',building:'بجهّز ملف الـ Keynote... ',built:'اتنزّل الملف. افتحه في Keynote'},
+en:{home:'New brief',settings:'Settings',intro:'Type the brief or record it with your voice. If there is a ready script or copy, paste it in the second box and it will be kept as is.',brand:'Brand / client',brandPh:'e.g. Vimto',brief:'Brief',briefPh:'The idea, message, audience, tone, anything on your mind...',micStart:'● Record your voice',micStop:'■ Stop recording',micIdle:'Writes your words as you speak',micOn:'Listening...',micDone:'Recorded. Keep recording or edit by hand',micErr:'Recording stopped: ',micNo:'Recording needs Chrome or Safari',script:'Script / copy (optional)',scriptPh:'Paste the agency dialogue here if you have it',len:'Length',l30:'30 seconds',l60:'45–60 seconds',l90:'90 seconds',l15:'15 seconds',dia:'Dialogue language',dEg:'Arabic — Egyptian',dGulf:'Arabic — Gulf',dMsa:'Arabic — Standard',dEn:'English',go:'Make the treatment',none:'No saved treatments yet.',pdf:'Download PDF',save:'Save',cred:'Film names on stills',logo:'Brand logo',keysNote:'Keys are saved on this device only. They are never uploaded to the site and nobody else sees them.',tmdbHint:'(v3 key or Read Access Token)',model:'Writing model',dir:'Director name on the treatment',auto:'Let Claude pick the best still for each frame (it looks at the images)',ok:'Save',cancel:'Cancel',pqPh:'Film title in English, e.g. Drive 2011',search:'Search',upload:'Upload image',close:'Close',needKey:'Add your Claude API key in Settings',needTmdb:'Add your TMDB key in Settings',needBrief:'Write the brief first',writing:'Claude is writing the treatment...',chars:' characters',imgs:'Fetching real film stills...',imgsAuto:'Fetching real film stills and letting Claude pick...',full:'Storage is full — delete old treatments or use fewer uploaded images',saved:'Saved',change:'Change still',pickAny:'Pick any still from this treatment or search a film',searching:'Searching...',noImgs:'No stills found. Try another film title.',frames:'frames',dedupe:'Remove repeated stills',upBtn:'⇪ Upload brief (Word / PDF)',needStill:'NEEDS A STILL',dlHint:'Save the image, then use «Upload image»',altsPick:'Pick a still:',altsOther:'Alternatives:',altsMore:'All stills / search',moodRef:'MOOD REF',reviewing:'Claude is reviewing the whole treatment...',revImgs:'checking the stills',revText:'checking the writing',revSum:'✓ Review: fixed ',revNone:'✓ Review: all good, no changes',revItems:' items',revImg:'Still replaced: ',revWeak:'No fitting still, pick one by hand: ',upIdle:'Word text goes into the box; PDFs are sent to Claude as they are',upDocx:'File text added to the brief box',upPdf:'The PDF will be sent to Claude with the brief',upErr:'Could not read the file: ',upBad:'Use a Word (.docx), PDF or txt file',remove:'Remove',export:'⇩ Export',pdf:'PDF (for viewing)',pptx:'Keynote / PowerPoint (.pptx) — editable',building:'Building the Keynote file... ',built:'Downloaded. Open it in Keynote'}};
 const t=k=>(D[lang]&&D[lang][k])||D.ar[k]||k;
 function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='en'?'ltr':'rtl';
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
@@ -352,7 +361,7 @@ async function candidates(films){
   const out=[];for(let i=0;i<45;i++)for(const l of lists)if(l[i])out.push(l[i]);
   return out;
 }
-const PASS=6;
+const PASS=6,MOOD=3;
 // Claude scores every candidate 0-10 against the frame; only real matches pass
 async function rate(shot,c,who,model){
   const content=[{type:'text',text:'You are a strict commercial director checking reference stills for ONE frame of a treatment.\nFRAME NEEDED: "'+shot+'"'+(who?'\nMAIN PERSON: "'+who+'"':'')+'\nScore every still 0-10 for how well it shows THIS frame to a client:\n10 = same kind of action, setting and framing\n6 = clearly the same kind of scene (location + action + mood), a client would get it\n3 = only the mood or colour is similar\n0 = poster, key art, illustration, collage, text/logos, or a different scene\n'+(who?'Wrong gender of the main person = 0. Age far off = max 3.\n':'')+'Do not be generous: a nice image of a different scene is 0-3.\nReply with JSON only: {"scores":[s0,s1,...]} with exactly '+c.length+' numbers.'}];
@@ -388,7 +397,9 @@ async function findStill(j,shot,who,used,keep){
     found=found.concat(await rateAll(shot,c,who)).sort((a,b)=>b.score-a.score);
   }
   j.cands=found.slice(0,40);
-  const best=found.find(x=>x.score>=PASS&&!used.has(x.path));
+  // exact match first; otherwise the best mood/look reference (lighting, framing, setting feel)
+  let best=found.find(x=>x.score>=PASS&&!used.has(x.path));j.mood=false;
+  if(!best){best=found.find(x=>x.score>=MOOD&&!used.has(x.path));if(best)j.mood=true}
   j.img=best||null;j.weak=!best;if(best)used.add(best.path);
 }
 async function pool(items,n,fn){let i=0;const run=async()=>{while(i<items.length){const k=i++;await fn(items[k],k)}};await Promise.all(Array.from({length:n},run))}
@@ -420,9 +431,14 @@ $('#bGo').onclick=async()=>{
   $('#bGo').disabled=false;
 };
 
+// no API: fill empty slots with the best already-scored mood reference
+function fillMood(){let n=0;const jobs=[...(T.frames||[]),T.packshot,...(T.locations||[]),...(T.casting||[])].filter(Boolean);
+  const used=new Set(jobs.map(j=>j.img&&j.img.path).filter(Boolean));
+  for(const j of jobs){if(j.img||!j.cands)continue;const c=j.cands.find(x=>x.score!==undefined&&x.score>=MOOD&&!used.has(x.path));if(c){j.img=c;j.mood=c.score<PASS;j.weak=false;used.add(c.path);n++}}
+  return n}
 function dedupe(){const used=new Set();const jobs=[...(T.frames||[]),T.packshot,...(T.locations||[]),...(T.casting||[])].filter(Boolean);
   for(const j of jobs){if(!j.img||j.img.data){continue}
-    if(used.has(j.img.path)){const alt=(j.cands||[]).find(c=>!used.has(c.path)&&(c.score===undefined||c.score>=PASS));j.img=alt||null;if(!alt){j.weak=true;continue}}
+    if(used.has(j.img.path)){const alt=(j.cands||[]).find(c=>!used.has(c.path)&&(c.score===undefined||c.score>=MOOD));if(alt)j.mood=alt.score!==undefined&&alt.score<PASS;j.img=alt||null;if(!alt){j.weak=true;continue}}
     used.add(j.img.path)}}
 /* ---------- automatic review pass ---------- */
 const EDITABLE=/^(hello|tagline_ar|tagline_en|(approach2?)\.(heading|body|punch)|frames\.\d+\.(speaker|line|direction|camera|arrow|shot|who)|packshot\.line_ar|locations\.\d+\.name|casting\.\d+\.(role|desc)|music\.(style|how))$/;
@@ -436,8 +452,8 @@ async function review(tr,brief,hasScript){
   (tr.casting||[]).forEach((c,i)=>jobs.push(['casting.'+i,c,'casting reference for '+c.role+': '+c.desc,c.desc]));
   const withImg=jobs.filter(j=>j[1].img&&j[1].img.path);
   if(withImg.length){
-    const content=[{type:'text',text:'You are a commercial director reviewing the reference stills of a treatment before it goes to the client. For each numbered still, check: (a) it is a real photographic film frame, not a poster, key art, illustration, collage or image with text/logos; (b) if a person is described, the main person matches gender and roughly age; (c) it fits the frame description well enough that a client would understand the shot. Be strict but fair. Reply with JSON only: {"bad":[{"key":"frames.3","reason":"short reason"}]} — an empty list if all are fine.'}];
-    withImg.forEach(([k,j,d,w])=>{content.push({type:'text',text:k+' — needs: '+d+(w?' | person: '+w:'')+' | current still from '+j.img.film});content.push({type:'image',source:{type:'url',url:thumb(j.img)}})});
+    const content=[{type:'text',text:'You are a commercial director reviewing the reference stills of a treatment before it goes to the client. For each numbered still, check: (a) it is a real photographic film frame, not a poster, key art, illustration, collage or image with text/logos; (b) if a person is described, the main person matches gender and roughly age; (c) it fits the frame description well enough that a client would understand the shot. Stills marked MOOD REF only need to match the mood, lighting, setting feel or framing, not the literal action. Be strict but fair. Reply with JSON only: {"bad":[{"key":"frames.3","reason":"short reason"}]} — an empty list if all are fine.'}];
+    withImg.forEach(([k,j,d,w])=>{content.push({type:'text',text:k+(j.mood?' [MOOD REF]':'')+' — needs: '+d+(w?' | person: '+w:'')+' | current still from '+j.img.film});content.push({type:'image',source:{type:'url',url:thumb(j.img)}})});
     let bad=[];try{bad=parseJSON(await claude({model:'claude-sonnet-5-5',max_tokens:2000,messages:[{role:'user',content}]})).bad||[]}catch(e){}
     const used=new Set(jobs.map(j=>j[1].img&&j[1].img.path).filter(Boolean));
     let n=0;for(const b of bad){const job=jobs.find(j=>j[0]===b.key);if(!job)continue;const [k,j,d,w]=job;
@@ -474,7 +490,7 @@ function saveT(){if(!T)return;const all=LS.get('tr.all',[]).filter(x=>x.id!==T.i
   if(!LS.set('tr.all',all.slice(0,30))){$('#dStat').textContent=t('full')}else $('#dStat').textContent=t('saved')}
 function listSaved(){const all=LS.get('tr.all',[]);if(!all.length)return;
   $('#saved').innerHTML=all.map(x=>`<a href="#" data-id="${x.id}">${esc(x.brand||x.title)} <span>${esc(x.created)} · ${(x.frames||[]).length} ${t('frames')}</span></a>`).join('');}
-$('#saved').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();T=LS.get('tr.all',[]).find(x=>x.id==a.dataset.id);if(T)showDeck()};
+$('#saved').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();T=LS.get('tr.all',[]).find(x=>x.id==a.dataset.id);if(T){if(fillMood())saveT();showDeck()}};
 $('#bSave').onclick=saveT;
 $('#bDedupe').onclick=()=>{dedupe();saveT();showDeck()};
 $('#bHome').onclick=()=>{$('#vDeck').classList.add('hide');$('#vBrief').classList.remove('hide');$('#bHome').classList.add('hide');listSaved()};
@@ -483,11 +499,15 @@ $('#bHome').onclick=()=>{$('#vDeck').classList.add('hide');$('#vBrief').classLis
 const src=(im,size)=>!im?'':(im.data||(im.fg?im.path:IMG+(size||'w1280')+im.path));
 const bgEl=(im,cls,key)=>im?`<img class="bg ${cls||''}" src="${esc(src(im))}" alt="">${im.film?`<span class="credit">${esc(im.film)}</span>`:''}`:'';
 const needEl=j=>`<div class="need"><b>${esc(t('needStill'))}</b><span>${esc(j.need||j.shot||'')}</span></div>`;
+function alts(key){const tg=target(key);if(!tg||!tg.cands||!tg.cands.length)return '';
+  const cur=tg.img&&tg.img.path;const list=tg.cands.filter(c=>c.path!==cur&&(c.score===undefined||c.score>=2)).slice(0,5);if(!list.length)return '';
+  return `<div class="alts" data-k="${key}"><span>${esc(tg.img?t('altsOther'):t('altsPick'))}</span>${list.map(c=>`<button data-p="${esc(c.path)}" title="${esc(c.film)}"><img src="${esc(thumb(c))}" alt="" loading="lazy">${c.score!==undefined?`<b class="${c.score>=PASS?'ok':''}">${esc(c.score)}</b>`:''}</button>`).join('')}<button class="more" data-more="${key}">${esc(t('altsMore'))}</button></div>`}
+const moodTag=j=>j&&j.img&&j.mood?`<span class="moodtag">${esc(t('moodRef'))}</span>`:'';
 const pickBtn=key=>`<button class="pick" data-k="${key}">↻ ${t('change')}</button>`;
 const ed=(path,txt,cls,tag)=>`<${tag||'div'} class="${cls||''}" contenteditable="true" data-p="${path}">${esc(txt)}</${tag||'div'}>`;
 const arrows={left:'←',right:'→',up:'↑',down:'↓'};
 function firstImg(){return (T.frames||[]).map(f=>f.img).find(Boolean)}
-function showDeck(){
+function showDeck(keepScroll){
   $('#vBrief').classList.add('hide');$('#vDeck').classList.remove('hide');$('#bHome').classList.remove('hide');
   const d=T.director||cfg.dir,f0=firstImg(),fr=T.frames||[];const S=[];
   const logo=T.logo?`<img class="logo" src="${esc(T.logo)}" alt="">`:'';
@@ -499,13 +519,16 @@ function showDeck(){
   (T.references||[]).forEach((r,i)=>S.push(`<div class="slide ref">${bgEl(T['ref'+i+'Img']||fr[2+i*5]?.img||f0,'dim')}${pickBtn('ref'+i+'Img')}${ed('references.'+i+'.label',r.label,'t-big','h2').replace('t-big"','t-big" style="top:20cqw;font-size:4.2cqw"')}<a class="click" href="https://www.youtube.com/results?search_query=${encodeURIComponent(r.query||'')}" target="_blank" rel="noopener">CLICK HERE</a></div>`));
   S.push(`<div class="slide">${bgEl(T.vsImg||fr[0]?.img,'dim')}${pickBtn('vsImg')}<h2 class="t-big" style="top:22cqw;left:auto;right:8cqw">VISUAL SCRIPT</h2></div>`);
   fr.forEach((f,i)=>{const ar=arrows[f.arrow]||'';
-    S.push(`<div class="slide frame">${f.img?bgEl(f.img):needEl(f)}${pickBtn('frames.'+i)}${f.camera?`<div class="cam">${ar&&(f.arrow==='up'||f.arrow==='down')?esc(ar):''}<span contenteditable="true" data-p="frames.${i}.camera">${esc(f.camera)}</span>${ar&&(f.arrow==='left'||f.arrow==='right')?' '+esc(ar):''}</div>`:''}<div class="bar"><div class="line" dir="auto">${f.speaker?`<span class="sp" contenteditable="true" data-p="frames.${i}.speaker">${esc(f.speaker)}</span><span class="sp">: </span>`:''}<span contenteditable="true" data-p="frames.${i}.line">${esc(f.line)}</span>${f.direction?` <span class="dir" contenteditable="true" data-p="frames.${i}.direction">${esc(f.direction)}</span>`:''}</div></div></div>`)});
+    S.push(alts('frames.'+i,true));
+    S.push(`<div class="slide frame">${f.img?bgEl(f.img):needEl(f)}${moodTag(f)}${pickBtn('frames.'+i)}${f.camera?`<div class="cam">${ar&&(f.arrow==='up'||f.arrow==='down')?esc(ar):''}<span contenteditable="true" data-p="frames.${i}.camera">${esc(f.camera)}</span>${ar&&(f.arrow==='left'||f.arrow==='right')?' '+esc(ar):''}</div>`:''}<div class="bar"><div class="line" dir="auto">${f.speaker?`<span class="sp" contenteditable="true" data-p="frames.${i}.speaker">${esc(f.speaker)}</span><span class="sp">: </span>`:''}<span contenteditable="true" data-p="frames.${i}.line">${esc(f.line)}</span>${f.direction?` <span class="dir" contenteditable="true" data-p="frames.${i}.direction">${esc(f.direction)}</span>`:''}</div></div></div>`)});
+  if(T.packshot)S.push(alts('packshot'));
   if(T.packshot)S.push(`<div class="slide pack">${bgEl(T.packshot.img,'dim')}${pickBtn('packshot')}${T.logo?logo:''}<div class="pt" style="${T.logo?'bottom:23cqw':''}">${ed('packshot.line_ar',T.packshot.line_ar||T.tagline_ar,'ar')}${ed('tagline_en',T.tagline_en,'en')}</div></div>`);
   const L=T.locations||[];if(L.length)S.push(`<div class="slide coll" style="grid-template-rows:auto ${L.length>2?'1fr 1fr':'1fr'}"><h3>LOCATIONS</h3>${L.map((l,i)=>`<div class="cell" style="${L.length===3&&i===2?'grid-column:1/-1':''}">${l.img?`<img src="${esc(src(l.img,'w780'))}" alt=""><span class="credit">${esc(l.img.film||'')}</span>`:''}${pickBtn('locations.'+i)}<span class="lab" contenteditable="true" data-p="locations.${i}.name">${esc(l.name)}</span></div>`).join('')}</div>`);
   const C=T.casting||[];if(C.length)S.push(`<div class="slide cast"><h3>CASTING</h3><div class="ppl">${C.map((c,i)=>`<div class="cell">${c.img?`<img src="${esc(src(c.img,'w780'))}" alt=""><span class="credit">${esc(c.img.film||'')}</span>`:''}${pickBtn('casting.'+i)}<span class="lab" contenteditable="true" data-p="casting.${i}.role">${esc(c.role)}</span><div class="desc" contenteditable="true" data-p="casting.${i}.desc">${esc(c.desc)}</div></div>`).join('')}</div></div>`);
   if(T.music&&T.music.style)S.push(`<div class="slide ref">${bgEl(T.musicImg||fr[fr.length-3]?.img||f0,'dim')}${pickBtn('musicImg')}<h2 class="t-big" style="top:12cqw;font-size:4.5cqw">MUSIC STYLE</h2><p class="t-body" style="top:19cqw"><b contenteditable="true" data-p="music.style">${esc(T.music.style)}</b><br><span contenteditable="true" data-p="music.how">${esc(T.music.how)}</span></p><a class="click" style="top:auto;bottom:10cqw" href="https://www.youtube.com/results?search_query=${encodeURIComponent(T.music.query||'')}" target="_blank" rel="noopener">REFERENCE — CLICK HERE</a></div>`);
   S.push(`<div class="slide thanks">${bgEl(T.closing||f0,'dim')}${pickBtn('closing')}<h2>THANK YOU</h2></div>`);
-  $('#deck').innerHTML=S.join('');showReview();$('#deck').classList.toggle('nocred',!$('#cCred').checked);$('#dStat').textContent=fr.length+' '+t('frames');window.scrollTo(0,0);
+  for(let i=0;i<S.length-1;i++){if(S[i].startsWith('<div class="alts"')){const a=S[i];S[i]=S[i+1];S[i+1]=a;i++}}
+  $('#deck').innerHTML=S.join('');showReview();$('#deck').classList.toggle('nocred',!$('#cCred').checked);$('#dStat').textContent=fr.length+' '+t('frames');if(!keepScroll)window.scrollTo(0,0);
 }
 const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
 function setP(o,p,v){const ks=p.split('.');const last=ks.pop();const t=ks.reduce((a,k)=>a[k]=a[k]??{},o);t[last]=v}
@@ -599,9 +622,15 @@ function shrink(file,max,type){return new Promise(res=>{const im=new Image();im.
 /* ---------- image picker ---------- */
 let pk=null;
 function target(k){if(/^(frames|locations|casting)\.\d+$/.test(k)||k==='packshot')return getP(T,k);return null}
-function setImg(im){const tg=target(pk);if(tg)tg.img=im;else T[pk]=im;$('#dPick').close();showDeck();saveT()}
+function setImg(im){const tg=target(pk);if(tg){tg.img=im;tg.mood=im.score!==undefined&&im.score<PASS;tg.weak=false}else T[pk]=im;$('#dPick').close();const y=window.scrollY;showDeck(true);window.scrollTo(0,y);saveT()}
 function grid(list){$('#pGrid').innerHTML=list.length?list.map((x,i)=>`<button data-i="${i}"><img src="${esc(thumb(x))}" alt="" loading="lazy"><span>${x.score!==undefined?'<b style="color:'+(x.score>=PASS?'#ffc21a':'#888')+'">'+esc(x.score)+'/10</b> · ':''}${esc(x.film)}</span></button>`).join(''):'<p class="note">'+t('noImgs')+'</p>';$('#pGrid')._l=list}
-$('#deck').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;pk=b.dataset.k;const tg=target(pk);
+$('#deck').addEventListener('click',e=>{
+  const a=e.target.closest('.alts button');
+  if(a){const box=a.closest('.alts');const key=box.dataset.k;const tg=target(key);
+    if(a.dataset.more){pk=key;const pb=document.querySelector('.pick[data-k="'+key+'"]');if(pb)pb.click();return}
+    const c=(tg.cands||[]).find(x=>x.path===a.dataset.p);if(!c)return;tg.img=c;tg.mood=c.score!==undefined&&c.score<PASS;tg.weak=false;
+    const y=window.scrollY;showDeck(true);window.scrollTo(0,y);saveT();return}
+  const b=e.target.closest('.pick');if(!b)return;pk=b.dataset.k;const tg=target(pk);
   const pool=tg?(tg.cands||[]):(T.frames||[]).flatMap(f=>f.cands||[]).slice(0,60);
   $('#pInfo').textContent=tg?(tg.shot||tg.desc||tg.name||'')+(tg.films?' — '+tg.films.map(f=>f.title).join(' / '):''):t('pickAny');
   $('#pQ').value='';grid(pool);
