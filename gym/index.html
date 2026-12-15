@@ -772,6 +772,23 @@ document.addEventListener('input', ev => {
   const val = x.value.replace(',', '.').replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
   if (x.dataset.a === 'in-w') s.w = val === '' ? null : +val; else s.r = val === '' ? null : +val; save();
 });
+// keep this phone's saved data from being cleared by the browser
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
+// remind to open it from the Home Screen icon, where the data stays
+(function () {
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let hide = false; try { hide = localStorage.getItem('double_aa_hint') === '1'; } catch (e) { }
+  if (standalone || hide) return;
+  const en = isEn(), d = document.createElement('div');
+  d.dir = en ? 'ltr' : 'rtl';
+  d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;background:#1a1a1d;color:#fff;border:1px solid #333;border-radius:14px;padding:12px 14px;font:14px/1.5 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:flex-start';
+  d.innerHTML = '<div style="flex:1">' + (en
+    ? '<b>Keep your progress:</b> add Double AA to your Home Screen (Share → Add to Home Screen) and always open it from that icon. Links opened inside WhatsApp or Instagram, and Private tabs, don’t keep your data.'
+    : '<b>عشان تمرينك يفضل محفوظ:</b> ضيف Double AA على الشاشة الرئيسية (زر المشاركة ← إضافة إلى الشاشة الرئيسية) وافتحه دايماً من الأيقونة. اللينك من جوه واتساب أو إنستجرام، والتصفح الخاص، مش بيحفظوا بياناتك.')
+    + '</div><button style="background:none;border:0;color:#aaa;font-size:20px;line-height:1;cursor:pointer">×</button>';
+  d.querySelector('button').onclick = () => { try { localStorage.setItem('double_aa_hint', '1'); } catch (e) { } d.remove(); };
+  document.body.appendChild(d);
+})();
 render();
 }
 
