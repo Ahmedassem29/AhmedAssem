@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ahmed Assem · Promo Producer, VFX &amp; AI Visuals</title>
-<meta name="description" content="Ahmed Assem is a Dubai-based promo producer, VFX compositor and AI video artist with 17 years of promos, trailers and visual effects for Arabic television, film and brands. Winner of 7 Telly Awards in 2025.">
+<meta name="description" content="Ahmed Assem is a Dubai-based promo producer, VFX compositor and AI video artist with 17 years of promos, trailers and visual effects for Arabic television, film and brands. Winner of 7 Telly Awards in 2025 and 4 in 2026.">
 <meta name="author" content="Ahmed Assem">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://aahmedassem.com/">
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="Ahmed Assem">
 <meta property="og:url" content="https://aahmedassem.com/">
 <meta property="og:title" content="Ahmed Assem · Promos, Trailers, VFX &amp; AI Visuals">
-<meta property="og:description" content="17 years of promos, trailers and visual effects for Arabic television, film and brands. Winner of 7 Telly Awards in 2025.">
+<meta property="og:description" content="17 years of promos, trailers and visual effects for Arabic television, film and brands. Winner of 7 Telly Awards in 2025 and 4 in 2026.">
 <meta property="og:image" content="https://aahmedassem.com/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -42,7 +42,7 @@
   "url": "https://aahmedassem.com/",
   "email": "mailto:ahmedassem29@gmail.com",
   "address": { "@type": "PostalAddress", "addressLocality": "Dubai", "addressCountry": "AE" },
-  "award": "Telly Awards 2025 (7 wins)",
+  "award": ["Telly Awards 2025 (7 wins)", "Telly Awards 2026 (4 wins)"],
   "knowsLanguage": ["ar", "en"],
   "alumniOf": { "@type": "CollegeOrUniversity", "name": "Art and Design Academy, Cairo" },
   "sameAs": [
@@ -563,10 +563,12 @@ button{font:inherit;color:inherit}
 
 /* ---------- Recognition ---------- */
 .award{position:relative;overflow:hidden;padding-block:clamp(64px,8vw,120px);border-bottom:1px solid var(--line)}
-.award__grid{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(24px,6vw,110px)}
+.award__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,6vw,96px);margin-top:clamp(36px,5vw,64px)}
+.award__item{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(20px,2.6vw,40px)}
+.award__year{font-family:var(--f-display);font-weight:800;font-stretch:62%;font-size:clamp(34px,3.6vw,54px);line-height:1;color:var(--bone)}
 .award__num{
   font-family:var(--f-display);font-weight:900;font-stretch:62%;
-  font-size:clamp(240px,36vw,560px);line-height:.74;letter-spacing:-.02em;
+  font-size:clamp(200px,24vw,380px);line-height:.74;letter-spacing:-.02em;
   background:
     repeating-linear-gradient(90deg,rgba(0,0,0,.78) 0 .008em,rgba(0,0,0,.22) .008em .014em,rgba(0,0,0,0) .014em .026em,rgba(0,0,0,.5) .026em .032em),
     radial-gradient(70% 62% at 42% 42%,#ffe3a6 0%,#ffb23f 18%,#ff6b1a 42%,#d8240f 66%,#4a0c04 94%);
@@ -574,11 +576,10 @@ button{font:inherit;color:inherit}
   filter:drop-shadow(0 0 50px rgba(255,90,20,.22));
   padding-inline:.02em;
 }
-.award__text{display:flex;flex-direction:column;align-items:flex-start;gap:22px}
-.award__text .h2{margin-top:0}
-@media (max-width:700px){
-  .award__grid{grid-template-columns:1fr;gap:8px}
-  .award__num{font-size:clamp(220px,72vw,380px)}
+.award__text{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+@media (max-width:1000px){
+  .award__grid{grid-template-columns:1fr}
+  .award__num{font-size:clamp(180px,46vw,300px)}
 }
 
 /* ---------- Experience timeline ---------- */
@@ -815,6 +816,7 @@ a.crow__value:hover{color:var(--c1)}
       <ul class="hero__meta">
         <li><strong>17</strong> years in production</li>
         <li><strong>7</strong> Telly Awards, 2025</li>
+        <li><strong>4</strong> Telly Awards, 2026</li>
         <li>Based in Dubai, UAE</li>
         <li class="hero__ar" lang="ar" dir="rtl">أحمد عاصم</li>
       </ul>
@@ -1004,12 +1006,24 @@ a.crow__value:hover{color:var(--c1)}
 
   <!-- ======================= RECOGNITION ======================= -->
   <section class="award" id="recognition" aria-labelledby="award-title">
-    <div class="wrap award__grid">
-      <div class="award__num" aria-hidden="true">7</div>
-      <div class="award__text">
-        <p class="eyebrow">Recognition</p>
-        <h2 class="h2" id="award-title">Telly Awards 2025</h2>
-        <p class="lead">Seven wins for promo production and direction at Al Mashhad, including promos built with AI-powered visuals.</p>
+    <div class="wrap">
+      <p class="eyebrow">Recognition</p>
+      <h2 class="h2" id="award-title">Telly Awards</h2>
+      <div class="award__grid">
+        <div class="award__item">
+          <div class="award__num" aria-hidden="true">7</div>
+          <div class="award__text">
+            <h3 class="award__year">2025</h3>
+            <p class="lead">Seven wins for promo production and direction at Al Mashhad, including promos built with AI-powered visuals.</p>
+          </div>
+        </div>
+        <div class="award__item">
+          <div class="award__num" aria-hidden="true">4</div>
+          <div class="award__text">
+            <h3 class="award__year">2026</h3>
+            <p class="lead">Four wins for promo production and direction at Al Mashhad.</p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1051,6 +1065,7 @@ a.crow__value:hover{color:var(--c1)}
           <div class="tl__label tl__label--last"><b>M</b>Markers</div>
           <div class="tl__lane tl__lane--markers">
             <span class="marker" style="--s:15.45"><span>7 × Telly Awards</span></span>
+            <span class="marker" style="--s:16.45"><span>4 ×</span></span>
           </div>
 
           <div class="tl__playhead" style="--s:16.73"><span>Now</span></div>
@@ -1067,7 +1082,7 @@ a.crow__value:hover{color:var(--c1)}
           </div>
           <div>
             <p class="role__title">Promo Producer &amp; VFX Compositor</p>
-            <p class="role__desc">Ideas, shoots and finishing for channel promos and fillers, mixing 2D and 3D motion graphics, compositing and AI-generated visuals. Recognized with 7 Telly Awards in 2025.</p>
+            <p class="role__desc">Ideas, shoots and finishing for channel promos and fillers, mixing 2D and 3D motion graphics, compositing and AI-generated visuals. Recognized with 7 Telly Awards in 2025 and 4 in 2026.</p>
             <p class="role__tools">After Effects · Premiere · Cinema 4D · Photoshop · Boujou · AI video tools</p>
           </div>
         </li>
